@@ -1,16 +1,16 @@
-# Nexyyra Events — Event Types
+# Nexyyra Events — The Events We Plan
 
 ## Weddings
-Multi-day weddings: haldi, mehendi, sangeet, ceremony and reception, at palace, resort, hotel and garden venues.
+Multi-day weddings, from haldi, mehendi and sangeet to the ceremony and reception, at palace, resort, hotel and garden venues.
 
 ## Destination weddings
-Heritage palaces in Udaipur and Jaipur, beachfront resorts in Goa, hill-station resorts and lakeside venues, and international destinations on request.
+Heritage palaces in Rajasthan, beachfront resorts in Goa, hill-station and lakeside venues, and international destinations on request.
 
 ## Corporate events
 Conferences, summits, AGMs, leadership offsites, team events, dealer meets and black-tie galas.
 
 ## Celebrity and VIP events
-Talent and artist booking coordination, red-carpet arrivals, media management and VIP hospitality.
+Coordination of talent and artist bookings, red-carpet arrivals, media management and VIP hospitality.
 
 ## Birthday and private celebrations
 Milestone birthdays, themed parties and intimate dinners.
@@ -19,10 +19,10 @@ Milestone birthdays, themed parties and intimate dinners.
 Launch reveals, press events, experiential activations and roadshows.
 
 ## Exhibitions
-Trade shows, industry expos, booth and pavilion design, lead capture and floor management.
+Trade shows and industry expos: booth and pavilion design, lead capture and floor management.
 
 ## Conferences
-Keynotes, breakout sessions, hybrid streaming and delegate management, from 50 to several thousand delegates.
+Keynotes, breakout sessions, hybrid streaming and delegate management, for 50 delegates up to several thousand.
 
 ## Concerts and fashion shows
 Live music, cultural festivals and runway shows: artist logistics, staging, sound, lighting and crowd management.
@@ -32,5 +32,5 @@ Live music, cultural festivals and runway shows: artist logistics, staging, soun
 - Mid-scale: 150–500 guests
 - Large: 500 guests and more
 
-## Booking
-https://www.nexyyra.com/book-event
+## Next step
+Get a free proposal: https://www.nexyyra.com/book-event

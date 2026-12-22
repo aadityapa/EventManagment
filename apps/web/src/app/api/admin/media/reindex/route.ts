@@ -34,6 +34,6 @@ export async function POST(request: Request) {
   } catch (err) {
     // Provider errors can include Drive folder ids and API responses; keep them in the logs.
     console.error("[admin/media/reindex]", err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "Reindex failed" }, { status: 500 });
+    return NextResponse.json({ error: "The library refresh did not finish. Please try again." }, { status: 500 });
   }
 }

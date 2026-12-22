@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
-import { BRAND_INVESTMENTS } from "@/brand/data/content";
+import { generateSEO, PAGE_SEO } from "@/lib/seo";
 import { BookView } from "@/brand";
-import { collectionGuests } from "@/brand/views/pricing-view";
-import { collectionSlug } from "@/components/ui";
-import { EVENT_TYPES } from "@/lib/constants";
-import { SERVICE_EVENT_TYPE } from "@/lib/inquiry";
-import { generateSEO } from "@/lib/seo";
+import { resolveBookingPrefill } from "@/components/booking/booking-data";
 
 type BookEventPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -24,10 +20,7 @@ export async function generateMetadata({ searchParams }: BookEventPageProps): Pr
   const params = await searchParams;
 
   return generateSEO({
-    title: "Get a Free Event Proposal",
-    description:
-      "Tell Nexyyra Events about your wedding, corporate event or celebration — free consultation, same-day planner reply and an itemised proposal within 48 hours.",
-    path: "/book-event",
+    ...PAGE_SEO.bookEvent,
     // Pre-filled booking links (?service=, ?collection=, ?type=) are UX variants of one
     // page — keep canonical on /book-event and tell crawlers not to index them.
     noIndex: hasTrackingQuery(params),
@@ -36,16 +29,11 @@ export async function generateMetadata({ searchParams }: BookEventPageProps): Pr
 
 export default async function BookEventPage({ searchParams }: BookEventPageProps) {
   const params = await searchParams;
-  const service = first(params.service);
-  const type = first(params.type);
-  const collectionParam = first(params.collection);
+  const prefill = resolveBookingPrefill({
+    service: first(params.service),
+    type: first(params.type),
+    collection: first(params.collection),
+  });
 
-  // ?service= (service pages) wins; ?type= (the /pricing guide) must be a known event type.
-  const defaultEventType =
-    (service ? SERVICE_EVENT_TYPE[service] : undefined) ?? EVENT_TYPES.find((t) => t.id === type)?.id;
-
-  const match = collectionParam ? BRAND_INVESTMENTS.find((c) => collectionSlug(c.name) === collectionParam) : undefined;
-  const collection = match ? { name: match.name, from: match.from, guests: collectionGuests(match.narrative) } : undefined;
-
-  return <BookView defaultEventType={defaultEventType} collection={collection} />;
+  return <BookView prefill={prefill} />;
 }

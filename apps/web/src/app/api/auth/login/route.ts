@@ -23,7 +23,7 @@ export async function POST(request: Request) {
 
   const parsed = loginSchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid request", fields: z.flattenError(parsed.error).fieldErrors }, { status: 400 });
+    return NextResponse.json({ error: "Please enter a valid email and password.", fields: z.flattenError(parsed.error).fieldErrors }, { status: 400 });
   }
 
   try {
@@ -35,16 +35,16 @@ export async function POST(request: Request) {
     });
 
     const data = (await res.json().catch(() => ({}))) as { token?: unknown };
-    if (!res.ok) return NextResponse.json(upstreamError(data, "Login failed"), { status: res.status });
+    if (!res.ok) return NextResponse.json(upstreamError(data, "We could not sign you in. Please check your details and try again."), { status: res.status });
 
     const token = typeof data.token === "string" ? data.token.trim() : "";
-    if (!token) return NextResponse.json({ error: "Login failed" }, { status: 502 });
+    if (!token) return NextResponse.json({ error: "Sign-in is unavailable just now. Please try again shortly." }, { status: 502 });
 
     const out = NextResponse.json({ success: true }, { status: 200 });
     out.cookies.set(AUTH_COOKIE, token, authCookieOptions());
     return out;
   } catch (err) {
     console.error("[api/auth/login]", err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "Login failed" }, { status: 500 });
+    return NextResponse.json({ error: "Sign-in is unavailable just now. Please try again shortly." }, { status: 500 });
   }
 }

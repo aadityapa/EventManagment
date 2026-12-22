@@ -2,8 +2,9 @@ import { SITE_CONFIG } from "./constants";
 import { services, blogPosts } from "@/data/cms";
 import { LOCAL_SEO_PAGES } from "./local-seo-pages";
 import { LOCATION_PAGES } from "./location-pages";
-import { BRAND_CASE_STUDIES } from "@/brand/data/content";
-import { assetForRole, assetsByRole, blogLeadRole, type CurationAsset } from "@/brand/data/image-curation";
+import { BRAND_CASE_STUDIES, BRAND_SERVICE_CATEGORIES } from "@/brand/data/content";
+import { BRAND_IMAGES } from "@/brand/data/imagery";
+import mediaManifest from "../../public/media-manifest.json";
 import {
   staticPageLastMod,
   staticPageChangeFreq,
@@ -15,8 +16,8 @@ import {
 import type { SitemapEntry } from "./sitemap-xml";
 
 /**
- * Indexable V6 routes only. /ai, /vendors and /venues stay noindex (and are
- * disallowed in robots.ts); /testimonials 308s to /why-nexyyra.
+ * Indexable routes only. /ai, /venues, /vendors and /testimonials no longer
+ * exist (308 redirects); /why-nexyyra replaces the testimonials page.
  */
 const STATIC_PATHS = [
   "",
@@ -39,20 +40,33 @@ const STATIC_PATHS = [
 
 const LOW_PRIORITY = new Set<string>(["/privacy", "/terms", "/refund", "/sitemap"]);
 
+/** Absolute URL; the homepage is "/" so it matches the canonical URL exactly. */
 function absUrl(path: string): string {
-  return `${SITE_CONFIG.url}${path}`;
+  return `${SITE_CONFIG.url}${path || "/"}`;
 }
 
-/** Covers are served from the local WebP export; the 1920 file is the full frame. */
-function coverImage(role: string): string[] {
-  const asset = assetForRole(role);
-  return asset?.local ? [absUrl(`${asset.local}-1920.webp`)] : [];
+/**
+ * Real photographs only: absolute URLs pass through, site paths are made
+ * absolute, placeholders and empty values are dropped, duplicates removed.
+ * There is no logo or OG-card fallback — a page without photos lists none.
+ */
+function photos(...sources: Array<string | undefined | null>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const src of sources) {
+    if (!src || src.includes("/placeholders/")) continue;
+    const url = /^https?:\/\//.test(src) ? src : src.startsWith("/") ? absUrl(src) : "";
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    out.push(url);
+  }
+  return out;
 }
 
-/** Below-fold photos are the curated lh3 1920 variant (`src`). */
-function photo(asset: CurationAsset | undefined): string[] {
-  if (!asset) return [];
-  return [asset.local ? absUrl(`${asset.local}-1920.webp`) : asset.src];
+/** Every photograph in the media archive that /gallery renders (public/media-manifest.json). */
+function archivePhotos(): string[] {
+  const assets = (mediaManifest as { assets?: Array<{ type?: string; src?: string }> }).assets ?? [];
+  return photos(...assets.filter((asset) => asset.type === "image").map((asset) => asset.src));
 }
 
 function withImages(entries: SitemapEntry[]): SitemapEntry[] {
@@ -74,18 +88,18 @@ export function buildPagesSitemapEntries(): SitemapEntry[] {
     priority: 0.85,
   }));
 
-  const portfolioCases: SitemapEntry[] = BRAND_CASE_STUDIES.map((cs) => ({
+  const conceptPages: SitemapEntry[] = BRAND_CASE_STUDIES.map((cs) => ({
     url: absUrl(`/portfolio/${cs.id}`),
     lastModified: portfolioCaseLastMod(cs.id),
     changeFrequency: "monthly",
     priority: 0.65,
   }));
 
-  return [...staticPages, ...localPages, ...portfolioCases];
+  return [...staticPages, ...localPages, ...conceptPages];
 }
 
 export function buildBlogSitemapEntries(): SitemapEntry[] {
-  // /blog listing lives in sitemap-pages.xml — only posts here (no duplicate URLs).
+  // The /blog listing lives in sitemap-pages.xml — only posts here (no duplicate URLs).
   return blogPosts.map((p) => ({
     url: absUrl(`/blog/${p.slug}`),
     lastModified: blogPostLastMod(p.publishedAt),
@@ -95,7 +109,7 @@ export function buildBlogSitemapEntries(): SitemapEntry[] {
 }
 
 export function buildServicesSitemapEntries(): SitemapEntry[] {
-  // /services listing lives in sitemap-pages.xml — only detail pages here.
+  // The /services listing lives in sitemap-pages.xml — only detail pages here.
   return services.map((s) => ({
     url: absUrl(`/services/${s.slug}`),
     lastModified: servicePageLastMod(s.slug),
@@ -105,7 +119,7 @@ export function buildServicesSitemapEntries(): SitemapEntry[] {
 }
 
 export function buildVenuesSitemapEntries(): SitemapEntry[] {
-  // Historical feed name; it lists the city pages (/locations/[city]).
+  // Historical feed name (sitemap-venues.xml); it lists the city pages (/locations/[city]).
   return LOCATION_PAGES.map((p) => ({
     url: absUrl(`/locations/${p.slug}`),
     lastModified: localPageLastMod(`locations-${p.slug}`),
@@ -115,73 +129,77 @@ export function buildVenuesSitemapEntries(): SitemapEntry[] {
 }
 
 /**
- * Image sitemap from the curation layer: the gallery set is exactly
- * `assetsByRole("gallery")` (what /gallery paginates through), and every other
- * page lists only the curated roles it renders. Entries without images are dropped.
+ * Image sitemap: distinct real photographs, each listed once, under the most
+ * specific page that renders it. Pages are visited from specific to general
+ * and /gallery (the whole archive) comes last, so it lists every archive photo
+ * not already claimed by another page. Entries left without photos are dropped.
  */
 export function buildImagesSitemapEntries(): SitemapEntry[] {
-  const galleryEntry: SitemapEntry = {
-    url: absUrl("/gallery"),
-    lastModified: staticPageLastMod("/gallery"),
-    changeFrequency: "weekly",
-    priority: 0.6,
-    images: assetsByRole("gallery").map((asset) => asset.src),
-  };
+  const claimed = new Set<string>();
+  const claim = (sources: string[]) =>
+    sources.filter((url) => {
+      if (claimed.has(url)) return false;
+      claimed.add(url);
+      return true;
+    });
 
-  const coverPages: SitemapEntry[] = (
-    [
-      ["", "cover-home"],
-      ["/services", "cover-services"],
-      ["/about", "cover-about"],
-      ["/why-nexyyra", "cover-why"],
-    ] as const
-  ).map(([path, role]) => ({
+  const page = (path: string, images: string[], priority = 0.5): SitemapEntry => ({
     url: absUrl(path),
     lastModified: staticPageLastMod(path || "/"),
     changeFrequency: staticPageChangeFreq(path || "/"),
-    priority: 0.5,
-    images: coverImage(role),
-  }));
+    priority,
+    images: claim(images),
+  });
 
-  const portfolioListing: SitemapEntry = {
-    url: absUrl("/portfolio"),
-    lastModified: staticPageLastMod("/portfolio"),
-    changeFrequency: "weekly",
-    priority: 0.6,
-    images: [...coverImage("cover-portfolio"), ...BRAND_CASE_STUDIES.flatMap((cs) => photo(assetForRole(`concept-${cs.id}`)))],
-  };
+  const conceptEntries = (): SitemapEntry[] =>
+    BRAND_CASE_STUDIES.map((cs) => ({
+      url: absUrl(`/portfolio/${cs.id}`),
+      lastModified: portfolioCaseLastMod(cs.id),
+      changeFrequency: "monthly",
+      priority: 0.55,
+      images: claim(photos(cs.image)),
+    }));
 
-  const portfolioEntries: SitemapEntry[] = BRAND_CASE_STUDIES.map((cs) => ({
-    url: absUrl(`/portfolio/${cs.id}`),
-    lastModified: portfolioCaseLastMod(cs.id),
-    changeFrequency: "monthly",
-    priority: 0.55,
-    images: [`concept-${cs.id}`, `case-${cs.id}-l`, `case-${cs.id}-r`].flatMap((role) => photo(assetForRole(role))),
-  }));
+  const serviceEntries = (): SitemapEntry[] =>
+    services.map((s) => ({
+      url: absUrl(`/services/${s.slug}`),
+      lastModified: servicePageLastMod(s.slug),
+      changeFrequency: "monthly",
+      priority: 0.5,
+      images: claim(photos(s.image)),
+    }));
 
-  const serviceEntries: SitemapEntry[] = services.map((s) => ({
-    url: absUrl(`/services/${s.slug}`),
-    lastModified: servicePageLastMod(s.slug),
-    changeFrequency: "monthly",
-    priority: 0.5,
-    images: coverImage(`service-cover-${s.slug}`),
-  }));
+  const blogEntries = (): SitemapEntry[] =>
+    blogPosts.map((p) => ({
+      url: absUrl(`/blog/${p.slug}`),
+      lastModified: blogPostLastMod(p.publishedAt),
+      changeFrequency: "monthly",
+      priority: 0.5,
+      images: claim(photos(p.image)),
+    }));
 
-  const blogEntries: SitemapEntry[] = blogPosts.map((p) => ({
-    url: absUrl(`/blog/${p.slug}`),
-    lastModified: blogPostLastMod(p.publishedAt),
-    changeFrequency: "monthly",
-    priority: 0.5,
-    images: photo(assetForRole(blogLeadRole(p.category))),
-  }));
+  // Order matters: each photo goes to the first page below that renders it.
+  const entries: SitemapEntry[] = [
+    page("", photos(BRAND_IMAGES.weddings[0], BRAND_IMAGES.weddings[1], BRAND_IMAGES.corporate[1])),
+    page("/about", photos(BRAND_IMAGES.about, BRAND_IMAGES.hero.palace, BRAND_IMAGES.hero.corporate)),
+    ...conceptEntries(),
+    page("/portfolio", photos(BRAND_IMAGES.hero.corporate, ...BRAND_CASE_STUDIES.map((cs) => cs.image)), 0.6),
+    ...serviceEntries(),
+    page("/services", photos(BRAND_IMAGES.hero.wedding, ...BRAND_SERVICE_CATEGORIES.map((c) => c.image))),
+    page("/pricing", photos(BRAND_IMAGES.hero.wedding)),
+    page("/book-event", photos(BRAND_IMAGES.hero.wedding)),
+    page("/faqs", photos(BRAND_IMAGES.corporate[1])),
+    ...blogEntries(),
+    page("/gallery", archivePhotos(), 0.6),
+  ];
 
-  return withImages([galleryEntry, ...coverPages, portfolioListing, ...portfolioEntries, ...serviceEntries, ...blogEntries]);
+  return withImages(entries);
 }
 
 export const SITEMAP_CHILDREN = [
   { id: "pages", label: "Pages", path: "/sitemap-pages.xml", build: buildPagesSitemapEntries },
-  { id: "blog", label: "Journal", path: "/sitemap-blog.xml", build: buildBlogSitemapEntries },
+  { id: "blog", label: "Planning guides", path: "/sitemap-blog.xml", build: buildBlogSitemapEntries },
   { id: "services", label: "Services", path: "/sitemap-services.xml", build: buildServicesSitemapEntries },
   { id: "venues", label: "Cities", path: "/sitemap-venues.xml", build: buildVenuesSitemapEntries },
-  { id: "images", label: "Images", path: "/sitemap-images.xml", build: buildImagesSitemapEntries },
+  { id: "images", label: "Photographs", path: "/sitemap-images.xml", build: buildImagesSitemapEntries },
 ] as const;

@@ -1,14 +1,14 @@
 # About Nexyyra Events
 
-**Nexyyra Events** is the trade name of Nexyyra Events and Promotions Private Limited (CIN U70200ME2026PTC476014), incorporated in 2026. Its registered office is at Aaditya Seva Sadan, Hiwarkhed–Telhara Rd, Gajanan Nagar, Telhara, Maharashtra 444108, and it runs a Delivery & Coordination Office in Pune.
+**Nexyyra Events** is the trade name of Nexyyra Events and Promotions Private Limited (CIN U70200ME2026PTC476014), incorporated in 2026. The registered office is at Aaditya Seva Sadan, Hiwarkhed–Telhara Rd, Gajanan Nagar, Telhara, Maharashtra 444108, and day-to-day delivery is run from a Delivery & Coordination Office in Pune.
 
-Founded by Yash Bajaj — joined by co-founders Aaditya Padiya and Amey Korde — Nexyyra began as an intimate wedding studio with a singular belief: every celebration carries the weight of memory. Today the team operates as Nexyyra Events and Promotions Private Limited, planning and producing weddings, corporate events and destination celebrations across India.
+We plan, design and produce weddings, corporate events and celebrations across India, and at international destinations on request.
 
 Tagline: Creating Experiences That Last Forever.
 
 ## What we do
 
-Nexyyra Events plans, designs and produces events end to end, with design and production in-house:
+Every event is planned, designed and produced end to end, with design and production kept in-house:
 
 - Wedding planning and destination weddings
 - Corporate events, conferences and product launches
@@ -19,11 +19,11 @@ Nexyyra Events plans, designs and produces events end to end, with design and pr
 
 ## How we work
 
-1. Discovery — a free, no-obligation consultation
+1. Discovery — a free, no-obligation consultation, in person, on video or at your venue
 2. Design — a creative concept and an itemised proposal within 48 hours of the consultation
-3. Production — vendor contracts, one run-of-show and rehearsals
+3. Production — vendor contracts, a single run-of-show and rehearsals
 4. Execution — one dedicated event director and an on-ground team on the day
-5. Wrap — a post-event debrief, vendor settlement and media hand-over
+5. Wrap — a debrief after the event, vendor settlement and hand-over of photos and video
 
 ## Leadership
 
@@ -32,13 +32,13 @@ Nexyyra Events plans, designs and produces events end to end, with design and pr
 - Amey Korde — Founder & Chief Marketing Officer
 - Shilpa Sharma — Finance & Accounts Manager
 - Radhika Bajaj — Data & Administration Manager
-- Bharti Jadhav — Head — Decoration Department
+- Bharti Jadhav — Head, Decoration Department
 
-More on the team: https://www.nexyyra.com/about#team
+The team page: https://www.nexyyra.com/about
 
 ## Contact
 
 - Website: https://www.nexyyra.com
-- Phone / WhatsApp: +91 7020640157
+- Phone and WhatsApp: +91 7020640157
 - Email: Info.Events@nexyyra.com
-- Book a consultation: https://www.nexyyra.com/book-event
+- Get a free proposal: https://www.nexyyra.com/book-event

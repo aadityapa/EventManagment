@@ -13,6 +13,7 @@ import {
   MEDIA_IMAGE_FOLDERS,
 } from "./types";
 import { categoryFromFolder, humanizeFilename } from "./categories";
+import { curateManifest } from "./curation";
 import {
   getImagesRoot,
   getLogosRoot,
@@ -251,13 +252,14 @@ export async function scanMediaLibrary(): Promise<MediaManifest> {
 
   const videos = await scanVideoFolder();
 
-  return {
+  // curateManifest swaps camera-filename titles/alts for curated notes.
+  return curateManifest({
     version: MANIFEST_VERSION,
     generatedAt: new Date().toISOString(),
     provider: "filesystem",
     assets,
     videos,
-  };
+  });
 }
 
 export async function rebuildMediaManifest(): Promise<MediaManifest> {

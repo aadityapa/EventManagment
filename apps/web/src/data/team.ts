@@ -1,6 +1,11 @@
 /**
  * Nexyyra leadership team — single source of truth.
  * Consumed by the About page team section and Person schema markup.
+ *
+ * Founded by Yash Bajaj, joined by co-founders Aaditya Padiya and Amey Korde.
+ * Names and designations must match the MCA filing before launch. LinkedIn
+ * links are omitted: the only URL on file pointed at a company page that does
+ * not exist. Add a member's own profile URL only once it is confirmed.
  */
 
 export interface TeamMember {
@@ -8,8 +13,10 @@ export interface TeamMember {
   name: string;
   /** Public designation shown on the card and in schema. */
   role: string;
-  /** Founders render in the featured top row. */
+  /** Founders and co-founders render in the featured top row. */
   founder?: boolean;
+  /** Card badge for the featured row — "Founder" or "Co-founder". */
+  badge?: string;
   /** Short leadership statement — shown on founder cards only. */
   leadership?: string;
   bio: string;
@@ -18,6 +25,7 @@ export interface TeamMember {
   initials: string;
   /** Optional profile photo (1:1). Falls back to gold monogram. */
   image?: string;
+  /** Personal profile only — never the company page. */
   linkedin?: string;
   email?: string;
 }
@@ -28,65 +36,62 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: "Yash Bajaj",
     role: "Founder & Managing Director",
     founder: true,
-    leadership: "Visionary leadership — strategy, growth, and flawless delivery on every celebration.",
-    bio: "Yash Bajaj leads Nexyyra Events with a vision to create unforgettable celebrations through exceptional planning, operational excellence, and customer satisfaction.",
-    responsibilities: ["Business Strategy", "Event Operations", "Client Relations", "Overall Management"],
+    badge: "Founder",
+    leadership: "Sets the direction and answers for how every event is planned and delivered.",
+    bio: "Yash Bajaj founded Nexyyra Events and leads it day to day — setting its direction, overseeing the delivery of every event and staying close to each client.",
+    responsibilities: ["Company Direction", "Event Delivery", "Client Care", "Team Leadership"],
     initials: "YB",
-    linkedin: "https://linkedin.com/company/nexyyraevents",
     email: "Info.Events@nexyyra.com",
   },
   {
     slug: "aaditya-padiya",
     name: "Aaditya Padiya",
-    role: "Founder & Chief Technology Officer",
+    role: "Co-founder & Chief Technology Officer",
     founder: true,
-    leadership: "Technology leadership — AI, automation, and seamless digital experiences.",
-    bio: "Aaditya Padiya drives the company's technology ecosystem, digital transformation, AI-powered solutions, and innovative event management systems.",
-    responsibilities: ["Technology Strategy", "Website Development", "Automation", "Digital Innovation", "Technical Operations"],
+    badge: "Co-founder",
+    leadership: "Builds the systems behind every enquiry, proposal and event-day schedule.",
+    bio: "Aaditya Padiya co-founded Nexyyra Events and looks after its technology — the website, booking and payment systems, and the tools planners use to run each event.",
+    responsibilities: ["Technology Direction", "Website & Booking", "Workflow Tools", "Online Payments", "Systems Support"],
     initials: "AP",
-    linkedin: "https://linkedin.com/company/nexyyraevents",
     email: "Info.Events@nexyyra.com",
   },
   {
     slug: "amey-korde",
     name: "Amey Korde",
-    role: "Founder & Chief Marketing Officer",
+    role: "Co-founder & Chief Marketing Officer",
     founder: true,
-    leadership: "Brand leadership — marketing, growth, and lasting partnerships.",
-    bio: "Amey Korde leads branding, marketing campaigns, and business development while building lasting relationships with clients and partners.",
-    responsibilities: ["Marketing Strategy", "Brand Development", "Business Growth", "Client Acquisition", "Digital Marketing"],
+    badge: "Co-founder",
+    leadership: "Shapes how Nexyyra speaks, and leads the first conversation with clients.",
+    bio: "Amey Korde co-founded Nexyyra Events and leads its brand and marketing, along with new business and the first conversations with every client.",
+    responsibilities: ["Marketing", "Brand Identity", "New Business", "Client Enquiries", "Social & Digital"],
     initials: "AK",
-    linkedin: "https://linkedin.com/company/nexyyraevents",
     email: "Info.Events@nexyyra.com",
   },
   {
     slug: "shilpa-sharma",
     name: "Shilpa Sharma",
     role: "Finance & Accounts Manager",
-    bio: "Shilpa Sharma manages the company's financial operations, budgeting, accounting, and ensures strong financial discipline.",
-    responsibilities: ["Financial Planning", "Budget Management", "Vendor Payments", "Accounts", "Compliance"],
+    bio: "Shilpa Sharma runs finance and accounts — budgets, vendor settlements, invoicing and compliance — so every proposal and payment is in order.",
+    responsibilities: ["Finance", "Budgets", "Vendor Settlements", "Invoicing & Accounts", "Tax & Compliance"],
     initials: "SS",
-    linkedin: "https://linkedin.com/company/nexyyraevents",
     email: "Info.Events@nexyyra.com",
   },
   {
     slug: "radhika-bajaj",
     name: "Radhika Bajaj",
     role: "Data & Administration Manager",
-    bio: "Radhika Bajaj ensures smooth administrative operations, accurate documentation, and efficient coordination across every event.",
-    responsibilities: ["Data Management", "Documentation", "Event Coordination", "Administrative Operations"],
+    bio: "Radhika Bajaj keeps the office running — records, contracts and documents, and the scheduling that keeps each event's paperwork on track.",
+    responsibilities: ["Records & Data", "Contracts & Documents", "Event Scheduling", "Office Administration"],
     initials: "RB",
-    linkedin: "https://linkedin.com/company/nexyyraevents",
     email: "Info.Events@nexyyra.com",
   },
   {
     slug: "bharti-jadhav",
     name: "Bharti Jadhav",
     role: "Head — Decoration Department",
-    bio: "Bharti Jadhav specializes in transforming venues into stunning event experiences with elegant themes and creative décor concepts.",
-    responsibilities: ["Event Decoration", "Theme Planning", "Floral Design", "Venue Styling", "Creative Execution"],
+    bio: "Bharti Jadhav leads the décor team, turning each event's theme into florals, styling and finished spaces, ready before the first guest arrives.",
+    responsibilities: ["Décor Design", "Themes & Palettes", "Florals", "Space Styling", "On-site Set-up"],
     initials: "BJ",
-    linkedin: "https://linkedin.com/company/nexyyraevents",
     email: "Info.Events@nexyyra.com",
   },
 ];

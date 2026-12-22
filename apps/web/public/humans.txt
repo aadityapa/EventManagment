@@ -1,10 +1,11 @@
 /* COMPANY */
-Nexyyra Events and Promotions Private Limited (trade name: Nexyyra Events)
+Nexyyra Events and Promotions Private Limited (trading as Nexyyra Events)
 CIN: U70200ME2026PTC476014 · Incorporated 2026
-Contact: Info.Events@nexyyra.com — +91 70206 40157
+Tagline: Creating Experiences That Last Forever
+Email: Info.Events@nexyyra.com · Phone and WhatsApp: +91 70206 40157
 Registered office: Aaditya Seva Sadan, Hiwarkhed–Telhara Rd, Gajanan Nagar, Telhara, Maharashtra 444108
 Delivery & Coordination Office: Pune, Maharashtra, India
-Last update: 2026/10/09
+Last update: 2026/10/13
 
 /* TEAM */
 Founder & Managing Director: Yash Bajaj
@@ -12,9 +13,10 @@ Founder & Chief Technology Officer: Aaditya Padiya
 Founder & Chief Marketing Officer: Amey Korde
 Finance & Accounts Manager: Shilpa Sharma
 Data & Administration Manager: Radhika Bajaj
-Head — Decoration Department: Bharti Jadhav
+Head, Decoration Department: Bharti Jadhav
 
 /* SITE */
-Standards: HTML5, CSS3, ES2024, Next.js 16, React 19
-Components: Tailwind CSS
-Software: TypeScript, Prisma, PostgreSQL
+Built with: Next.js 16, React 19, TypeScript
+Styling and motion: Tailwind CSS, Framer Motion, GSAP, Three.js
+Interface parts: Radix UI, Lucide icons
+Languages: English (en-IN)

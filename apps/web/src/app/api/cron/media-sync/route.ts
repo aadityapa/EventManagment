@@ -46,7 +46,8 @@ export async function GET(request: Request) {
       provider: manifest.provider,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Cron media sync failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    // Drive errors can carry folder ids and API responses; keep them in the logs.
+    console.error("[cron/media-sync]", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Cron media sync failed" }, { status: 500 });
   }
 }

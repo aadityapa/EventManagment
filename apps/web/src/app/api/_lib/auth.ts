@@ -1,13 +1,13 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { jwtVerify } from "jose";
 
 /**
  * Session helpers shared by the route handlers and `src/proxy.ts`.
  *
- * The session is the Express API's JWT (HS256, signed with NEXTAUTH_SECRET)
- * stored in an httpOnly cookie. Verifying it here with `jose` means the proxy
- * and the admin routes can check identity and role without a network hop.
+ * The session is the Express API's JWT (HS256, signed with NEXTAUTH_SECRET by
+ * server/src/middleware/auth.ts) stored in an httpOnly cookie. It is verified
+ * here with Web Crypto (no extra dependency), so the proxy and the admin
+ * routes can check identity, expiry and role without a network hop.
  */
 
 export const AUTH_COOKIE = "glitz_token";
@@ -22,27 +22,91 @@ export function isProduction(): boolean {
 }
 
 /** The HS256 key, or null when NEXTAUTH_SECRET is unset or too short to be safe. */
-export function getSessionSecret(): Uint8Array | null {
+export function getSessionSecret(): Uint8Array<ArrayBuffer> | null {
   const secret = process.env.NEXTAUTH_SECRET?.trim();
   if (!secret || secret.length < 32) return null;
   return new TextEncoder().encode(secret);
 }
+
+/* ---- HS256 JWT verification (RFC 7515 / 7519) -------------------------- */
+
+function base64UrlToBytes(input: string): Uint8Array<ArrayBuffer> | null {
+  if (!/^[A-Za-z0-9_-]*$/.test(input)) return null;
+  // Restore padding: length % 4 of 2 → "==", 3 → "=", 1 is never valid base64.
+  const padded = input.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((input.length + 3) % 4);
+  try {
+    const binary = atob(padded);
+    const out = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) out[i] = binary.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+function decodeJsonSegment(segment: string): Record<string, unknown> | null {
+  const bytes = base64UrlToBytes(segment);
+  if (!bytes) return null;
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Small allowance for clock drift between the API host and this one. */
+const CLOCK_TOLERANCE_S = 30;
 
 /** Verify signature + expiry and return the claims we rely on, or null. */
 export async function verifySessionToken(token: string | undefined | null): Promise<Session | null> {
   if (!token) return null;
   const key = getSessionSecret();
   if (!key) return null;
+
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [headerPart, payloadPart, signaturePart] = parts;
+
+  const header = decodeJsonSegment(headerPart);
+  // Only HS256 is accepted ("none" and asymmetric algorithms are refused), and
+  // a token that demands extensions we do not implement is refused too.
+  if (!header || header.alg !== "HS256" || header.crit !== undefined) return null;
+
+  const signature = base64UrlToBytes(signaturePart);
+  if (!signature) return null;
+
   try {
-    const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
-    const { id, email, role } = payload as { id?: unknown; email?: unknown; role?: unknown };
-    if (typeof id !== "string" || typeof email !== "string" || typeof role !== "string" || !ROLES.has(role)) {
-      return null;
-    }
-    return { id, email, role: role as SessionRole };
+    const cryptoKey = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    // subtle.verify compares in constant time.
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      cryptoKey,
+      signature,
+      new TextEncoder().encode(`${headerPart}.${payloadPart}`),
+    );
+    if (!valid) return null;
   } catch {
     return null;
   }
+
+  const payload = decodeJsonSegment(payloadPart);
+  if (!payload) return null;
+
+  const now = Math.floor(Date.now() / 1000);
+  // The API always sets exp (7 days); a token without one is not a session we issued.
+  if (typeof payload.exp !== "number" || payload.exp + CLOCK_TOLERANCE_S <= now) return null;
+  if (payload.nbf !== undefined && (typeof payload.nbf !== "number" || payload.nbf - CLOCK_TOLERANCE_S > now)) {
+    return null;
+  }
+
+  const { id, email, role } = payload;
+  if (typeof id !== "string" || typeof email !== "string" || typeof role !== "string" || !ROLES.has(role)) {
+    return null;
+  }
+  return { id, email, role: role as SessionRole };
 }
 
 export async function getAuthToken(): Promise<string | null> {
@@ -71,7 +135,7 @@ export function clearAuthCookieOptions() {
   return { ...authCookieOptions(), maxAge: 0 };
 }
 
-/* ---- CSRF: same-origin check for cookie-authenticated POSTs ------------- */
+/* ---- CSRF: same-origin check for POSTs ---------------------------------- */
 
 function allowedHosts(request: Request): Set<string> {
   const hosts = new Set<string>();
@@ -99,7 +163,7 @@ function allowedHosts(request: Request): Set<string> {
  * Reject a request whose Origin (or, failing that, Referer) is not this site.
  * `SameSite=Lax` already blocks cross-site cookie sends for most POSTs; this is
  * the belt to that brace, and it also stops cross-site JSON posts that carry no
- * cookie from reaching the upstream API through our proxy routes.
+ * cookie from reaching the upstream API or the lead inbox through our routes.
  *
  * Returns a 403 response to send, or null when the request may proceed.
  */

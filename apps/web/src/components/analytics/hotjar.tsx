@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
-import { HOTJAR_ID } from "@/lib/analytics";
+import { HOTJAR_ID, analyticsAllowed } from "@/lib/analytics";
 
 /**
  * Hotjar session recording. Mounted by AnalyticsProvider only after the
- * visitor accepts in the cookie banner, and only when a real Hotjar id is set
- * (HOTJAR_ID is null for unset or placeholder ids).
+ * visitor accepts in the cookie banner, only on the production host, and only
+ * when a real Hotjar id is set (HOTJAR_ID is null for unset or placeholder ids).
  */
 export function Hotjar() {
   useEffect(() => {
-    if (HOTJAR_ID === null) return;
+    if (HOTJAR_ID === null || !analyticsAllowed()) return;
     if (document.getElementById("hotjar-init")) return;
 
     const script = document.createElement("script");

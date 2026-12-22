@@ -1,35 +1,38 @@
-import { blogWordCount, getBlogArticleContent } from "@/data/blog-content";
+import { BLOG_AUTHOR, blogReadTime } from "@/data/blog-content";
+import type { BlogCategory } from "@/data/blog-topics";
 import { EVENT_IMAGES } from "@/lib/images";
 
 /**
- * The house in the owner's words — the /about copy restored at the owner's
- * request (V7): introduction, vision, mission and story are the pre-V6 text.
- * The leadership team lives in `src/data/team.ts`.
+ * House copy for /about. Facts only: the company was incorporated in 2026, so
+ * nothing here describes a history, a track record or a number of events.
  */
 export const companyProfile = {
-  /** /about founder chapter standfirst and the AboutPage description. */
   introduction:
-    "Nexyyra Events are experience architects, celebration designers, and memory creators — transforming visions into unforgettable experiences. The team plans and produces events across India — from intimate destination weddings to corporate galas, celebrity appearances, and concerts.",
+    "Nexyyra Events plans and produces weddings, corporate evenings, celebrity appearances, concerts and brand experiences across India and abroad. One event director stays with you from the first consultation to the final farewell, while design, vendors and production are handled by one team.",
   vision:
-    "To usher in the next era of celebrations — setting new standards in creativity, precision, and guest experience across India.",
+    "To make every celebration feel personal, unhurried and beautifully run — wherever in India, or the world, it takes place.",
   mission:
-    "We craft extraordinary moments through meticulous planning, innovative design, and flawless execution — ensuring every celebration reflects our clients' unique story and exceeds every expectation.",
-  philosophy: "Luxury is intention — every detail deliberately crafted.",
+    "We listen first, design with intent and plan every detail in writing, so each event tells our client's own story and the day itself feels easy for everyone in the room.",
   story:
-    "Nexyyra Events began as a boutique wedding studio and has grown into a full-service experience house, operating today as Nexyyra Events and Promotions Private Limited and serving clients across Maharashtra and beyond.",
+    "Nexyyra Events and Promotions Private Limited was incorporated in 2026. Our registered office is in Telhara, Maharashtra, and our Delivery & Coordination Office in Pune serves celebrations across India and beyond.",
 };
 
+/**
+ * The twelve services. Capability copy only — no track record, scale claims or
+ * client names. `features[i]` is described by `featureNotes[i]`; `narrative`
+ * is a longer description of how the service is planned. `basePrice` is the
+ * single-service starting fee in rupees (excluding 18% GST).
+ */
 export const services = [
-  // V6: capability copy only (no track record). `narrative` is the /services/[slug] "The brief" essay;
-  // `featureNotes[i]` is the one-line description of `features[i]` in "What's included".
   {
     slug: "corporate-events",
     title: "Corporate Events",
-    description: "Annual days, award nights, offsites and client evenings — planned around your agenda and produced by one in-house team.",
+    description: "Annual days, award nights, offsites and client evenings — planned around your agenda by one team.",
     narrative:
-      "A corporate event carries two briefs at once: the programme on paper and the impression your guests take home. We plan both. One event director owns the run of show, the venue, the vendors and the stage, so your team can host rather than troubleshoot. Formats range from an intimate board dinner to a company-wide annual day, in Pune, across India or abroad.",
+      "A corporate event carries two briefs at once: the programme on paper and the impression your guests take home. We plan both. One event director owns the run of show, the venue, the vendors and the stage, so your team can host rather than troubleshoot. Formats range from an intimate board dinner to a company-wide annual day, across India or abroad.",
+    icon: "Building2",
     image: EVENT_IMAGES.corporate,
-    features: ["Conference Planning", "Annual Day Events", "Team Building", "Award Ceremonies"],
+    features: ["Conference Programmes", "Company Annual Days", "Team Offsites", "Award Nights"],
     featureNotes: [
       "Agenda, speaker schedule, registration desk and breakout rooms planned as one timeline.",
       "Programme, stage, rehearsals and hospitality for a company-wide celebration.",
@@ -41,11 +44,12 @@ export const services = [
   {
     slug: "wedding-planning",
     title: "Wedding Planning",
-    description: "Full-service wedding planning from Pune — venue scouting, vendor curation, design direction and on-ground coordination for every function.",
+    description: "Full-service wedding planning — venues, vendors, design direction and on-the-day coordination for every function, haldi to reception.",
     narrative:
       "A wedding is several events in one week: haldi, mehendi, sangeet, the ceremony and the reception, each with its own mood, guest list and timing. We plan them as one story. Your event director builds the timeline, shortlists venues and vendors, sets the design direction and runs every function on the day, in English, Hindi or Marathi.",
+    icon: "Heart",
     image: EVENT_IMAGES.wedding,
-    features: ["Full Planning", "Day-of Coordination", "Vendor Management", "Custom Design"],
+    features: ["Complete Planning", "Wedding-Day Management", "Vendor Curation", "Design Direction"],
     featureNotes: [
       "From the first consultation to the farewell brunch: venues, vendors, design, budget and timeline.",
       "For couples who have booked their vendors: we take over the timeline and run the day.",
@@ -57,11 +61,12 @@ export const services = [
   {
     slug: "destination-weddings",
     title: "Destination Weddings",
-    description: "Destination weddings planned from Pune — palaces, beaches and hill retreats in India and abroad, with guest travel and on-ground coordination.",
+    description: "Palaces, beaches and hill retreats in India and abroad — with guest travel, room blocks and on-ground coordination planned end to end.",
     narrative:
       "Distance multiplies every detail. Flights, room blocks, transfers, welcome kits and local permissions all have to land before the first function does. We plan the destination around your guests: venues that suit the guest count and the season, a travel plan for every arrival, and the whole team on site ahead of the first car from the airport.",
+    icon: "Plane",
     image: EVENT_IMAGES.destinationWedding,
-    features: ["International Venues", "Guest Logistics", "Legal Assistance", "Cultural Integration"],
+    features: ["Overseas Venue Search", "Guest Travel Desk", "Permits & Paperwork", "Rituals Away From Home"],
     featureNotes: [
       "Venue shortlists abroad, matched to your guest count, season and budget band.",
       "Travel desk, room blocks, airport transfers and a day-by-day itinerary for every guest.",
@@ -73,11 +78,12 @@ export const services = [
   {
     slug: "birthday-events",
     title: "Birthday Events",
-    description: "Milestone birthdays, children's parties and surprise celebrations — styled, catered and hosted so you can enjoy the evening.",
+    description: "Milestone birthdays, kids' parties and surprises, styled and hosted.",
     narrative:
       "A birthday should feel personal, not packaged. We start with the person being celebrated: their tastes, their people, the memory you want the night to leave. From there we plan the venue, theme, food, entertainment and the small surprises, then host the evening so you can stay with your guests.",
+    icon: "Cake",
     image: EVENT_IMAGES.birthday,
-    features: ["Theme Parties", "Kids Events", "Milestone Celebrations", "Surprise Planning"],
+    features: ["Themed Evenings", "Kids' Parties", "Milestone Birthdays", "Surprise Reveals"],
     featureNotes: [
       "A theme carried through invitations, décor, menu and music, not just the backdrop.",
       "Age-appropriate entertainment, safe layouts and a timeline built around little guests.",
@@ -89,11 +95,12 @@ export const services = [
   {
     slug: "product-launches",
     title: "Product Launches",
-    description: "Launch events built around the reveal — staging, media, guest list and live stream planned to one cue sheet.",
+    description: "Launch events built around the reveal, from the stage to the live stream.",
     narrative:
       "A launch has one moment that matters: the reveal. Everything else exists to set it up and to carry it beyond the room. We plan the venue, stage, guest list, media desk and stream around that moment, then rehearse it until the cue lands on time.",
+    icon: "Rocket",
     image: EVENT_IMAGES.productLaunch,
-    features: ["Media Management", "Influencer Outreach", "Stage Design", "Live Streaming"],
+    features: ["Press & Media Desk", "Creator Invitations", "Reveal Staging", "Launch Live Stream"],
     featureNotes: [
       "Press invitations, a media desk, interview slots and press kits on the day.",
       "Guest lists and invitations for creators who suit your brand, coordinated with your agency.",
@@ -105,11 +112,12 @@ export const services = [
   {
     slug: "conferences",
     title: "Conferences",
-    description: "Conferences and summits planned end to end — speakers, registration, AV and the evening programme.",
+    description: "Conferences and summits — speakers, registration, AV and the evenings.",
     narrative:
       "A good conference feels easy to attend because its logistics stay out of sight. We plan the agenda flow, speaker travel and briefings, delegate registration, session rooms and AV, then the dinners and networking that make the trip worthwhile. One event director owns the timeline from the first speaker invitation to the closing remarks.",
+    icon: "Users",
     image: EVENT_IMAGES.conference,
-    features: ["Speaker Management", "Registration", "AV Production", "Networking Events"],
+    features: ["Speaker Coordination", "Check-in Desk", "Session AV", "Evening Programme"],
     featureNotes: [
       "Invitations, travel, briefings, green room and on-stage timing for every speaker.",
       "Online sign-up, badges and a quick check-in desk on the day.",
@@ -121,11 +129,12 @@ export const services = [
   {
     slug: "exhibitions",
     title: "Exhibitions",
-    description: "Exhibition stands and brand pavilions — designed, built and staffed to bring visitors in and turn conversations into leads.",
+    description: "Exhibition stands designed, built and staffed to win visits.",
     narrative:
       "On a busy show floor you have seconds to earn a visit. We design the stand around what a visitor should see, touch and remember, then manage fabrication, organiser approvals, build, staffing and dismantling. You arrive to a finished stand and leave with a list of the people you met.",
+    icon: "LayoutGrid",
     image: EVENT_IMAGES.exhibition,
-    features: ["Booth Design", "Floor Planning", "Lead Capture", "Setup & Teardown"],
+    features: ["Stand Design", "Visitor Flow", "Lead Tracking", "Build & Dismantle"],
     featureNotes: [
       "Stand layout, graphics and lighting designed for sightlines from the aisle.",
       "Visitor flow, demo zones and meeting space planned within the organiser's rules.",
@@ -137,11 +146,12 @@ export const services = [
   {
     slug: "concert-management",
     title: "Concert Management",
-    description: "Live music events planned end to end — artist coordination, staging, sound, ticketing and crowd safety.",
+    description: "Live music planned end to end — artists, staging, sound and crowd safety.",
     narrative:
       "Live music runs on timing and safety. We coordinate with artist management on riders and schedules, plan the stage, sound and lighting with production crews, set up ticketing and entry, and agree a crowd and safety plan with the venue and local authorities. Scale follows your brief, from a private performance to an open-air show.",
+    icon: "Music",
     image: EVENT_IMAGES.concert,
-    features: ["Artist Management", "Stage Production", "Ticketing", "Security"],
+    features: ["Artist Liaison", "Stage, Sound & Light", "Ticketing & Entry", "Crowd Safety"],
     featureNotes: [
       "Bookings through artists' official management, with riders, travel and green rooms handled.",
       "Stage, sound and lighting designed and run with experienced production crews.",
@@ -153,11 +163,12 @@ export const services = [
   {
     slug: "celebrity-management",
     title: "Celebrity Management",
-    description: "Celebrity appearances and VIP guests — approached through official channels, with hospitality, security and media handled.",
+    description: "Celebrity appearances and VIP guests, arranged through official channels.",
     narrative:
       "Inviting a well-known name means working to their schedule, contract and comfort. We approach artists and personalities through their official management, agree the brief, and plan travel, security, hospitality and media moments so the appearance runs to time. Availability and fees are confirmed in writing before anything is promised to you or your guests.",
+    icon: "Star",
     image: EVENT_IMAGES.celebrity,
-    features: ["Celebrity Booking", "Red Carpet", "Media Coordination", "VIP Handling"],
+    features: ["Talent Enquiries", "Red-Carpet Arrivals", "Press Coordination", "VIP Hospitality"],
     featureNotes: [
       "Enquiries through official management, subject to availability, fees and contract.",
       "Arrivals, step-and-repeat, photographers and timing planned for a calm walk-in.",
@@ -169,11 +180,12 @@ export const services = [
   {
     slug: "brand-promotions",
     title: "Brand Promotions",
-    description: "Brand activations, pop-ups and sampling campaigns — designed to put your product in people's hands and give them a reason to share it.",
+    description: "Activations, pop-ups and sampling that put your product in people's hands.",
     narrative:
       "An activation works when people choose to stop. We find the right location, design an experience worth stopping for, staff it with a briefed team and plan the content that carries it online. Permissions, logistics and reporting are part of the plan from the first meeting.",
+    icon: "Megaphone",
     image: EVENT_IMAGES.brandPromotion,
-    features: ["Activations", "Pop-up Events", "Sampling Campaigns", "Social Media"],
+    features: ["Live Activations", "Pop-up Spaces", "Product Sampling", "Social Moments"],
     featureNotes: [
       "Hands-on brand experiences in malls, campuses, offices and public spaces.",
       "Short-run spaces designed, built, staffed and cleared within your window.",
@@ -185,11 +197,12 @@ export const services = [
   {
     slug: "fashion-shows",
     title: "Fashion Shows",
-    description: "Runway shows and designer presentations — set, light, music and backstage run to a tight show call.",
+    description: "Runway shows with set, light, music and backstage run to time.",
     narrative:
       "A runway show lasts minutes and takes weeks. We design the set and lighting around the collection, schedule models with your styling team, run fittings and rehearsals, and manage a backstage that keeps every look on time. Front-row seating, guest arrival and press are planned alongside.",
+    icon: "Shirt",
     image: EVENT_IMAGES.fashionShow,
-    features: ["Runway Design", "Model Coordination", "Backstage Management", "Press Events"],
+    features: ["Runway & Set", "Model Scheduling", "Backstage Running", "Press & Seating"],
     featureNotes: [
       "Runway, set and lighting designed to show the collection true to colour.",
       "Casting support, fittings and call times managed with your styling team.",
@@ -201,11 +214,12 @@ export const services = [
   {
     slug: "event-production",
     title: "Event Production",
-    description: "Technical production for any event — staging, lighting, sound, screens and effects, designed and run by one production team.",
+    description: "Staging, lighting, sound, screens and effects from one production team.",
     narrative:
       "Production is what guests feel without noticing: the light that finds the stage, sound that reaches the back row, a cue that lands on time. We design staging, lighting, sound and screens for your venue, schedule load-in and rehearsals, and call the show on the day. Book it with full planning, or on its own for an event you are already running.",
+    icon: "Clapperboard",
     image: EVENT_IMAGES.concert,
-    features: ["Stage Design", "Lighting", "Sound Engineering", "Special Effects"],
+    features: ["Staging & Sets", "Lighting Design", "Sound & Mixing", "Stage Effects"],
     featureNotes: [
       "Stages, sets and backdrops drawn to scale for your venue and its sightlines.",
       "Lighting designed for mood, faces and photography, programmed before doors open.",
@@ -216,39 +230,103 @@ export const services = [
   },
 ];
 
+/*
+ * Venues, vendors and portfolio items: the earlier entries were invented
+ * (names, ratings, guest counts, clients). The exports and their shapes stay
+ * so existing importers compile, but nothing is listed until the owner
+ * supplies verified entries.
+ */
+export type CmsVenue = {
+  id: string;
+  name: string;
+  slug: string;
+  city: string;
+  capacity: number;
+  pricePerDay: number;
+  rating: number;
+  images: string[];
+  amenities: string[];
+  description: string;
+};
+
+export type CmsVendor = {
+  id: string;
+  businessName: string;
+  slug: string;
+  category: string;
+  city: string;
+  rating: number;
+  priceRange: string;
+  verified: boolean;
+  images: string[];
+};
+
+export type CmsPortfolioItem = {
+  id: string;
+  title: string;
+  slug: string;
+  eventType: string;
+  image: string;
+  location: string;
+  guestCount: number;
+  description: string;
+};
+
+export const venues: CmsVenue[] = [];
+
+export const vendors: CmsVendor[] = [];
+
+export const portfolioItems: CmsPortfolioItem[] = [];
+
 export { GLITZ_FAQS as faqs } from "@/brand/data/faq";
 
-const BLOG_POSTS = [
-  { slug: "destination-wedding-trends-2026", title: "Top Destination Wedding Trends for 2026", excerpt: "Discover the hottest destination wedding trends shaping luxury celebrations this year.", image: EVENT_IMAGES.destinationWedding, author: "Nexyyra Events", tags: ["Destination", "Trends", "Luxury"], category: "Destination Weddings", publishedAt: "2026-05-15" },
-  { slug: "corporate-event-roi", title: "Maximizing ROI on Corporate Events", excerpt: "Learn how to measure and maximize return on investment for your corporate events.", image: EVENT_IMAGES.corporate, author: "Nexyyra Events", tags: ["Corporate", "ROI", "Strategy"], category: "Event Budgeting", publishedAt: "2026-05-08" },
-  { slug: "sustainable-events-guide", title: "A Guide to Sustainable Events", excerpt: "How to plan eco-friendly events without compromising on luxury and experience.", image: EVENT_IMAGES.conference, author: "Nexyyra Events", tags: ["Sustainability", "Trends"], category: "Event Trends", publishedAt: "2026-05-01" },
-  { slug: "wedding-planner-pune-guide", title: "How to Choose a Wedding Planner in Pune", excerpt: "How to select the right luxury wedding planner in Pune — questions to ask, red flags, and what premium service looks like.", image: EVENT_IMAGES.wedding, author: "Nexyyra Events", tags: ["Weddings", "Pune", "Guide"], category: "Wedding Planning", publishedAt: "2026-04-24" },
-  { slug: "corporate-gala-planning-checklist", title: "Corporate Gala Planning Checklist for 2026", excerpt: "Step-by-step checklist for planning a well-run corporate gala — from venue selection to post-event analytics.", image: EVENT_IMAGES.corporate, author: "Nexyyra Events", tags: ["Corporate", "Checklist", "Gala"], category: "Corporate Events", publishedAt: "2026-04-17" },
-  { slug: "exhibition-booth-design-tips", title: "Exhibition Booth Design Tips That Convert", excerpt: "Trade show booth design strategies that attract footfall, capture leads, and maximise ROI at Pune exhibitions.", image: EVENT_IMAGES.exhibition, author: "Nexyyra Events", tags: ["Exhibitions", "Design", "Corporate"], category: "Corporate Events", publishedAt: "2026-04-10" },
-  { slug: "luxury-birthday-celebration-ideas", title: "Luxury Birthday Celebration Ideas in Maharashtra", excerpt: "Milestone birthday party concepts — from intimate dinner soirées to themed extravaganzas with celebrity entertainment.", image: EVENT_IMAGES.birthday, author: "Nexyyra Events", tags: ["Celebrations", "Luxury", "Pune"], category: "Event Trends", publishedAt: "2026-04-03" },
-  { slug: "concert-production-pune", title: "Concert Production in Pune: What Goes Into a Stadium Show", excerpt: "Behind the scenes of large-scale concert management — artist logistics, stage design, security, and crowd flow.", image: EVENT_IMAGES.concert, author: "Nexyyra Events", tags: ["Concerts", "Production", "Pune"], category: "Event Trends", publishedAt: "2026-03-27" },
-  { slug: "mandap-decor-trends-luxury-weddings", title: "Mandap Décor Trends for Luxury Weddings in 2026", excerpt: "Floral architecture, sustainable materials, and heritage motifs shaping the ceremony space at premium Indian weddings.", image: EVENT_IMAGES.wedding, author: "Nexyyra Events", tags: ["Weddings", "Décor", "Trends"], category: "Wedding Planning", publishedAt: "2026-03-20" },
-  { slug: "wedding-budget-allocation-guide", title: "Luxury Wedding Budget Allocation Guide", excerpt: "Percentage-based framework for allocating venue, décor, entertainment, and contingency funds on Pune and destination weddings.", image: EVENT_IMAGES.wedding, author: "Nexyyra Events", tags: ["Budget", "Weddings", "Planning"], category: "Event Budgeting", publishedAt: "2026-03-13" },
-  { slug: "udaipur-palace-wedding-guide", title: "Udaipur Palace Wedding Planning Guide", excerpt: "The essentials of heritage palace celebrations — venues, guest logistics, and regulatory requirements.", image: EVENT_IMAGES.destinationWedding, author: "Nexyyra Events", tags: ["Destination", "Udaipur", "Palace"], category: "Destination Weddings", publishedAt: "2026-03-06" },
-  { slug: "pune-luxury-venues-guide", title: "Pune Luxury Venues Guide for Weddings & Galas", excerpt: "Ballrooms, garden estates, and boutique properties — matched to guest count, season, and celebration style.", image: EVENT_IMAGES.venue1, author: "Nexyyra Events", tags: ["Venues", "Pune", "Luxury"], category: "Venue Selection", publishedAt: "2026-02-27" },
-  { slug: "sangeet-night-planning-guide", title: "Sangeet Night Planning — Choreography to Production", excerpt: "Stage design, rehearsal timelines, and run-of-show templates for the most energetic night of your wedding.", image: EVENT_IMAGES.wedding, author: "Nexyyra Events", tags: ["Sangeet", "Weddings", "Entertainment"], category: "Wedding Planning", publishedAt: "2026-02-20" },
-  { slug: "hidden-event-expenses-corporate", title: "Hidden Event Expenses Every Corporate Planner Should Budget For", excerpt: "Overtime penalties, AV scope creep, and vendor travel — the line items that erode ROI when omitted from proposals.", image: EVENT_IMAGES.corporate, author: "Nexyyra Events", tags: ["Budget", "Corporate", "Planning"], category: "Event Budgeting", publishedAt: "2026-02-13" },
-  { slug: "annual-day-corporate-planning", title: "Annual Day Corporate Event Planning Guide", excerpt: "Programming balance, employee engagement, and hybrid formats for company celebrations of 500 to 2,000 attendees.", image: EVENT_IMAGES.corporate, author: "Nexyyra Events", tags: ["Corporate", "Annual Day", "Culture"], category: "Corporate Events", publishedAt: "2026-02-06" },
-  { slug: "goa-beach-wedding-guide", title: "Goa Beach Wedding Planning Guide", excerpt: "Permits, weather backup, and guest experiences for coastal destination celebrations in North and South Goa.", image: EVENT_IMAGES.destinationWedding, author: "Nexyyra Events", tags: ["Destination", "Goa", "Beach"], category: "Destination Weddings", publishedAt: "2026-01-30" },
-  { slug: "venue-site-visit-checklist", title: "Luxury Venue Site Visit Checklist", excerpt: "Infrastructure, acoustics, catering, and contingency evaluation criteria for wedding and corporate venue selection.", image: EVENT_IMAGES.venue2, author: "Nexyyra Events", tags: ["Venues", "Checklist", "Planning"], category: "Venue Selection", publishedAt: "2026-01-23" },
-  { slug: "immersive-event-technology-2026", title: "Immersive Event Technology Trends for 2026", excerpt: "Projection mapping, AI personalisation, and sustainable tech choices reshaping luxury production in India.", image: EVENT_IMAGES.concert, author: "Nexyyra Events", tags: ["Technology", "Trends", "Production"], category: "Event Trends", publishedAt: "2026-01-16" },
-  { slug: "vendor-coordination-wedding-tips", title: "Wedding Vendor Coordination Tips from Nexyyra Planners", excerpt: "Master timelines, single-point communication, and quality checkpoints that prevent event-week chaos.", image: EVENT_IMAGES.wedding, author: "Nexyyra Events", tags: ["Weddings", "Vendors", "Planning"], category: "Wedding Planning", publishedAt: "2026-01-09" },
-  { slug: "corporate-gala-etiquette-guide", title: "Corporate Gala Etiquette & Hosting Standards", excerpt: "Hosting protocols for leadership guests — registration, seating strategy, award presentations, and entertainment alignment.", image: EVENT_IMAGES.corporate, author: "Nexyyra Events", tags: ["Corporate", "Gala", "Etiquette"], category: "Corporate Events", publishedAt: "2026-01-02" },
+type BlogPostSeed = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  image: string;
+  author: string;
+  tags: string[];
+  category: BlogCategory;
+  /** The date the post first appeared in this repository (git history), not a schedule. */
+  publishedAt: string;
+};
+
+const BLOG_POSTS: BlogPostSeed[] = [
+  { slug: "destination-wedding-trends-2026", title: "Destination Weddings in 2026: What Is Changing", excerpt: "Smaller guest lists, further-flung settings and full weekends: how celebrations are shifting this year.", image: EVENT_IMAGES.destinationWedding, author: BLOG_AUTHOR, tags: ["Destinations", "2026", "Weddings"], category: "Destination Weddings", publishedAt: "2026-06-07" },
+  { slug: "corporate-event-roi", title: "Measuring the Return on a Corporate Event", excerpt: "Set the measures before the venue, design for participation and report on what actually changed.", image: EVENT_IMAGES.corporate, author: BLOG_AUTHOR, tags: ["Corporate", "Return", "Planning"], category: "Budgets & Costs", publishedAt: "2026-06-07" },
+  { slug: "sustainable-events-guide", title: "Sustainable Events That Still Feel Generous", excerpt: "Venues, waste and local sourcing: conscious choices that keep the full sense of occasion.", image: EVENT_IMAGES.conference, author: BLOG_AUTHOR, tags: ["Sustainability", "Sourcing", "Ideas"], category: "Ideas & Trends", publishedAt: "2026-06-07" },
+  { slug: "wedding-planner-pune-guide", title: "What to Ask a Wedding Planner in Pune", excerpt: "The questions worth asking, the warning signs to notice and what good service looks like before you sign with a planner in Pune.", image: EVENT_IMAGES.wedding, author: BLOG_AUTHOR, tags: ["Weddings", "Pune", "Planners"], category: "Wedding Planning", publishedAt: "2026-06-12" },
+  { slug: "corporate-gala-planning-checklist", title: "A Five-Phase Checklist for Your Corporate Gala", excerpt: "From the first brief to the post-event report: the workstreams behind a well-run black-tie evening, phase by phase.", image: EVENT_IMAGES.corporate, author: BLOG_AUTHOR, tags: ["Corporate", "Galas", "Checklist"], category: "Corporate Events", publishedAt: "2026-06-12" },
+  { slug: "exhibition-booth-design-tips", title: "Designing an Exhibition Stand Visitors Stop At", excerpt: "One clear message, height, hands-on moments and honest budgets: how a stand earns visits on a crowded show floor.", image: EVENT_IMAGES.exhibition, author: BLOG_AUTHOR, tags: ["Exhibitions", "Stand Design", "Corporate"], category: "Corporate Events", publishedAt: "2026-06-12" },
+  { slug: "luxury-birthday-celebration-ideas", title: "Five Ways to Celebrate a Milestone Birthday", excerpt: "From a quiet dinner for thirty to a themed night or a perfectly kept surprise — ideas for birthdays worth remembering.", image: EVENT_IMAGES.birthday, author: BLOG_AUTHOR, tags: ["Birthdays", "Celebrations", "Ideas"], category: "Ideas & Trends", publishedAt: "2026-06-12" },
+  { slug: "concert-production-pune", title: "Behind a Large Concert in Pune: The Planning Nobody Sees", excerpt: "Artist riders, stage engineering, crowd safety and permissions — the workstreams that sit behind a big live show.", image: EVENT_IMAGES.concert, author: BLOG_AUTHOR, tags: ["Concerts", "Live Music", "Pune"], category: "Ideas & Trends", publishedAt: "2026-06-12" },
+  { slug: "mandap-decor-trends-luxury-weddings", title: "The Mandap in 2026: Lighter, Personal, Meaningful", excerpt: "Sculpted florals, materials with a second life and family motifs — how the ceremony space is being reimagined this year.", image: EVENT_IMAGES.wedding, author: BLOG_AUTHOR, tags: ["Weddings", "Mandap", "Décor"], category: "Wedding Planning", publishedAt: "2026-06-12" },
+  { slug: "wedding-budget-allocation-guide", title: "How to Divide a Wedding Budget Before You Book", excerpt: "A simple percentage framework for venue, décor, photography, entertainment and contingency — set before the first vendor is chosen.", image: EVENT_IMAGES.wedding, author: BLOG_AUTHOR, tags: ["Budgets", "Weddings", "Payments"], category: "Budgets & Costs", publishedAt: "2026-06-12" },
+  { slug: "udaipur-palace-wedding-guide", title: "Planning a Palace Wedding in Udaipur", excerpt: "Booking windows, moving between venues, guest travel and heritage rules — what to settle early for a lakeside celebration.", image: EVENT_IMAGES.destinationWedding, author: BLOG_AUTHOR, tags: ["Destinations", "Udaipur", "Heritage"], category: "Destination Weddings", publishedAt: "2026-06-12" },
+  { slug: "pune-luxury-venues-guide", title: "Pune Venue Types for Weddings and Galas, Compared", excerpt: "Hotel ballrooms, garden estates and heritage properties — how each suits a different guest count and season.", image: EVENT_IMAGES.venue1, author: BLOG_AUTHOR, tags: ["Venues", "Pune", "Planning"], category: "Choosing a Venue", publishedAt: "2026-06-12" },
+  { slug: "sangeet-night-planning-guide", title: "Planning the Sangeet: Rehearsals, Stage and Running Order", excerpt: "How to give the liveliest night of the wedding a polished stage, a calm rehearsal plan and a running order with no gaps.", image: EVENT_IMAGES.wedding, author: BLOG_AUTHOR, tags: ["Sangeet", "Weddings", "Performances"], category: "Wedding Planning", publishedAt: "2026-06-12" },
+  { slug: "hidden-event-expenses-corporate", title: "The Event Costs That Rarely Make the First Estimate", excerpt: "Venue overtime, late production changes, headcount swings and vendor travel — the lines to agree in writing upfront.", image: EVENT_IMAGES.corporate, author: BLOG_AUTHOR, tags: ["Budgets", "Corporate", "Proposals"], category: "Budgets & Costs", publishedAt: "2026-06-12" },
+  { slug: "annual-day-corporate-planning", title: "Planning a Company Annual Day People Remember", excerpt: "A balanced programme, teams on stage, an accessible venue and a live stream for remote offices — the annual day, planned well.", image: EVENT_IMAGES.corporate, author: BLOG_AUTHOR, tags: ["Corporate", "Annual Day", "Teams"], category: "Corporate Events", publishedAt: "2026-06-12" },
+  { slug: "goa-beach-wedding-guide", title: "Planning a Beach Wedding in Goa", excerpt: "North or South, permissions, sunset timing and a weather plan — the essentials for a celebration by the sea.", image: EVENT_IMAGES.destinationWedding, author: BLOG_AUTHOR, tags: ["Destinations", "Goa", "Coast"], category: "Destination Weddings", publishedAt: "2026-06-12" },
+  { slug: "venue-site-visit-checklist", title: "What to Check When You Visit a Venue", excerpt: "Access, power, sound limits, kitchens and rain plans — the checks a photograph never shows, for weddings and corporate events.", image: EVENT_IMAGES.venue2, author: BLOG_AUTHOR, tags: ["Venues", "Site Visits", "Checklist"], category: "Choosing a Venue", publishedAt: "2026-06-12" },
+  { slug: "immersive-event-technology-2026", title: "Event Technology in 2026: Felt More Than Seen", excerpt: "Projection mapping, quiet personalisation, hybrid streaming and lower-impact kit — technology that serves the moment.", image: EVENT_IMAGES.concert, author: BLOG_AUTHOR, tags: ["Technology", "Production", "2026"], category: "Ideas & Trends", publishedAt: "2026-06-12" },
+  { slug: "vendor-coordination-wedding-tips", title: "Keeping Every Wedding Vendor on the Same Timeline", excerpt: "One point of contact, one shared schedule and early quality checks keep a wedding week calm for everyone.", image: EVENT_IMAGES.wedding, author: BLOG_AUTHOR, tags: ["Weddings", "Vendors", "Timelines"], category: "Wedding Planning", publishedAt: "2026-06-12" },
+  { slug: "corporate-gala-etiquette-guide", title: "Hosting a Corporate Gala: Etiquette Guests Notice", excerpt: "Arrival, seating, award presentations and entertainment — the hosting details that shape how leadership guests feel.", image: EVENT_IMAGES.corporate, author: BLOG_AUTHOR, tags: ["Corporate", "Galas", "Hosting"], category: "Corporate Events", publishedAt: "2026-06-12" },
 ];
 
-/* Read time comes from the article body itself (blog-content.ts) at 220 words
-   a minute, never a hand-typed figure: minimum 2 min. */
-const READ_WPM = 220;
-function blogReadTime(slug: string): string {
-  const content = getBlogArticleContent(slug);
-  const words = content ? blogWordCount(content) : 0;
-  return `${Math.max(2, Math.ceil(words / READ_WPM))} min`;
-}
-
+/** `readTime` is computed from the article body in blog-content.ts, never typed by hand. */
 export const blogPosts = BLOG_POSTS.map((post) => ({ ...post, readTime: blogReadTime(post.slug) }));
 
+export { BLOG_CATEGORIES, BLOG_TOPIC_TEMPLATES } from "@/data/blog-topics";
+
+/**
+ * Not rendered anywhere at present. Mirrors BRAND_INVESTMENTS in
+ * src/brand/data/content.ts (from-prices excluding 18% GST); no tier is
+ * badged as "popular".
+ */
+export const pricingPlans = [
+  { name: "Boutique Experience", price: 1000000, description: "Intimate celebrations for 50–150 guests", features: ["Free, no-obligation consultation", "Itemised proposal within 48 hours", "One dedicated event director", "Design direction", "Vendor shortlists"], popular: false },
+  { name: "Signature Gala", price: 3500000, description: "Full planning for 150–500 guests", features: ["Everything in Boutique", "Full vendor management", "Technical production", "Rehearsals and run of show", "VIP guest hosting", "On-ground team on the day"], popular: false },
+  { name: "Grand Masterpiece", price: 10000000, description: "Landmark events for 500+ guests", features: ["Everything in Signature", "Multi-day production", "Destination and international coordination", "Guest travel desk", "Artist and celebrity enquiries", "Milestone payment plan"], popular: false },
+];

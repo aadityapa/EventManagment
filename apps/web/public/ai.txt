@@ -1,4 +1,5 @@
-# Nexyyra Events — AI Crawler Guidelines
+# Nexyyra Events — guidance for AI crawlers
+# Public pages may be read, summarised and cited. Private areas are off limits.
 
 User-agent: *
 Allow: /
@@ -24,8 +25,8 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-# Entity file: /llms.txt
-# Full entity: /llms-full.txt
-# Knowledge base: /ai/knowledge-base.md
-# Canonical: https://www.nexyyra.com
-# Contact: Info.Events@nexyyra.com
+# Summary for language models: /llms.txt
+# Full company facts: /llms-full.txt
+# Extended reference: /ai/knowledge-base.md
+# Canonical site: https://www.nexyyra.com
+# Questions: Info.Events@nexyyra.com

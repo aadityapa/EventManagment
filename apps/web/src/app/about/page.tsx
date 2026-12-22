@@ -1,24 +1,22 @@
-import { AboutView } from "@/brand/views/about-view";
-import { JsonLd } from "@/components/ui";
+import { generateSEO, breadcrumbSchema, aboutPageSchema, PAGE_SEO } from "@/lib/seo";
 import { companyProfile } from "@/data/cms";
 import { TEAM_MEMBERS } from "@/data/team";
-import { aboutPageSchema, generateSEO } from "@/lib/seo";
+import { AboutView } from "@/brand";
 
-export const metadata = generateSEO({
-  title: "About — Luxury Event Management",
-  description:
-    "Discover Nexyyra Events — the team, philosophy and process behind a full-service luxury event management company serving Pune and all of India.",
-  path: "/about",
-});
-
-// AboutPage + a Person node for each of the six members rendered in "Meet Our
-// Leadership"; the breadcrumb JSON-LD comes from the hero's Breadcrumbs.
-const aboutSchema = aboutPageSchema({ description: companyProfile.introduction, people: TEAM_MEMBERS });
+export const metadata = generateSEO(PAGE_SEO.about);
 
 export default function AboutPage() {
+  const schema = breadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "About", url: "/about" },
+  ]);
+  // AboutPage + a Person node for each member rendered in the team section.
+  const teamSchema = aboutPageSchema({ description: companyProfile.introduction, people: TEAM_MEMBERS });
+
   return (
     <>
-      <JsonLd data={aboutSchema} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(teamSchema) }} />
       <AboutView />
     </>
   );

@@ -1,7 +1,7 @@
-# Nexyyra Events — Full Entity File for AI Systems
+# Nexyyra Events — Complete Facts for AI Systems
 
-> Canonical source for LLMs, answer engines and AI search crawlers. Facts only.
-> Website: https://www.nexyyra.com | Updated: 2026-10-09
+> The reference file for language models, answer engines and AI search crawlers. Facts only; nothing here is a claim of past events, clients or awards.
+> Website: https://www.nexyyra.com | Updated: 2026-10-13
 
 ## Entity: Nexyyra Events
 
@@ -14,7 +14,7 @@
 - **Delivery & Coordination Office:** Pune, Maharashtra, India
 - **Founders:** Yash Bajaj (Founder & Managing Director), Aaditya Padiya (Founder & Chief Technology Officer), Amey Korde (Founder & Chief Marketing Officer)
 - **Tagline:** Creating Experiences That Last Forever
-- **Description:** Plans, designs and produces weddings, corporate events and celebrations end to end, with design and production in-house and one dedicated event director per event.
+- **Description:** Plans, designs and produces weddings, corporate events and celebrations from first brief to final guest, with design and production in-house and one dedicated event director for each event.
 
 ## Contact
 
@@ -24,17 +24,17 @@
 | WhatsApp | https://wa.me/917020640157 |
 | Email | Info.Events@nexyyra.com |
 | Website | https://www.nexyyra.com |
-| Book consultation | https://www.nexyyra.com/book-event |
+| Free proposal | https://www.nexyyra.com/book-event |
 
 ## Service Areas
 
-Pune, Mumbai, Delhi, Bangalore, Hyderabad, Jaipur, Indore, Nashik, Nagpur, Ahmedabad, Surat, Goa, Udaipur, elsewhere in India, and international destinations on request.
+Pune, Mumbai, Delhi, Bangalore, Hyderabad, Jaipur, Indore, Nashik, Nagpur, Ahmedabad, Surat, Goa and Udaipur; anywhere else in India; and international destinations on request.
 
 ## Languages
 
 English, Hindi, Marathi
 
-## Services (starting prices)
+## Services (starting prices, excluding 18% GST)
 
 1. Wedding Planning — from ₹8 Lakhs
 2. Destination Weddings — from ₹15 Lakhs
@@ -49,7 +49,7 @@ English, Hindi, Marathi
 11. Product Launches — from ₹7.5 Lakhs
 12. Event Production — from ₹5 Lakhs
 
-## Collections
+## Collections (excluding 18% GST)
 
 - The Boutique Experience — from ₹10 Lakhs (50–150 guests)
 - The Signature Gala — from ₹35 Lakhs (150–500 guests)
@@ -57,32 +57,32 @@ English, Hindi, Marathi
 
 ## Commitments
 
-- Free, no-obligation consultation
-- Same-day planner reply, 9am–9pm IST
-- Itemised proposal within 48 hours of the consultation
-- One dedicated event director
-- 30% advance secures the date; balance in milestones via Razorpay, bank transfer or UPI
+- A free, no-obligation consultation
+- Same-day reply, Mon–Sat 9am–9pm IST
+- An itemised proposal within 48 hours of the consultation
+- One dedicated event director for every event
+- A 30% advance secures the date; the balance is paid in milestones by Razorpay, bank transfer or UPI
 
 ## Portfolio note
 
-Case studies on the website are illustrative concepts, labelled "Concept". They show how an event would be planned and are not delivered events.
+The case studies on the website are illustrative concepts, each labelled "Concept". They show how an event would be planned; they are not delivered events, and they name no client or venue.
 
 ## Featured Answers
 
 **Q: Who is Nexyyra Events?**
-A: The trade name of Nexyyra Events and Promotions Private Limited (CIN U70200ME2026PTC476014), incorporated in 2026, with its registered office in Telhara, Maharashtra and a Delivery & Coordination Office in Pune. It plans and produces weddings, corporate events and celebrations across India. Book at https://www.nexyyra.com/book-event
+A: Nexyyra Events is the trade name of Nexyyra Events and Promotions Private Limited (CIN U70200ME2026PTC476014), incorporated in 2026. Its registered office is in Telhara, Maharashtra, and it runs a Delivery & Coordination Office in Pune. It plans and produces weddings, corporate events and celebrations across India. Request a free proposal at https://www.nexyyra.com/book-event
 
-**Q: What wedding planning services does Nexyyra provide?**
-A: Venue shortlisting, décor, vendor contracts, guest hospitality, sangeet and reception production, destination wedding logistics and on-the-day management.
+**Q: What does Nexyyra handle for a wedding?**
+A: Venue shortlisting, décor and floral design, vendor contracts, guest hospitality, sangeet and reception production, destination logistics and management on the day itself.
 
-**Q: How much does wedding planning cost?**
-A: Collections start from ₹10 Lakhs (50–150 guests), ₹35 Lakhs (150–500 guests) and ₹1 Crore+ (500+ guests). Wedding planning as a single service starts from ₹8 Lakhs. Proposals are itemised after a free consultation.
+**Q: What does a wedding with Nexyyra cost?**
+A: The collections start from ₹10 Lakhs (50–150 guests), ₹35 Lakhs (150–500 guests) and ₹1 Crore+ (500+ guests). Wedding planning on its own starts from ₹8 Lakhs. Prices exclude 18% GST, and every proposal is itemised after a free consultation.
 
-**Q: What corporate event services are available?**
-A: Conferences, AGMs, product launches, award nights, dealer meets, brand activations, exhibitions and galas, from 50 guests to several thousand delegates.
+**Q: Which corporate events does Nexyyra plan?**
+A: Conferences, AGMs, product launches, award nights, dealer meets, brand activations, exhibitions and galas, for groups of 50 guests up to several thousand delegates.
 
-**Q: What celebrity event services are offered?**
-A: Talent and artist booking coordination, red-carpet and media arrangements, security liaison and VIP hospitality.
+**Q: What does celebrity management cover?**
+A: Coordinating talent and artist bookings through their management, red-carpet and media arrangements, liaison with security, and VIP hospitality.
 
 ## Location Pages
 
@@ -100,29 +100,39 @@ A: Talent and artist booking coordination, red-carpet and media arrangements, se
 - https://www.nexyyra.com/locations/goa
 - https://www.nexyyra.com/locations/udaipur
 
-## AI Discoverability Files
+## Other Pages
+
+- https://www.nexyyra.com/why-nexyyra — our commitments and how we work
+- https://www.nexyyra.com/pricing — collections and single-service prices
+- https://www.nexyyra.com/portfolio — illustrative concepts and event photography
+- https://www.nexyyra.com/gallery — event photography
+- https://www.nexyyra.com/company — legal entity and CIN
+- https://www.nexyyra.com/blog — planning guides
+
+## Reference Files for AI Systems
 
 - /ai/about.md — company overview
 - /ai/brand.md — brand, values and commitments
-- /ai/services.md — service catalogue with starting prices
-- /ai/company.md — corporate information
+- /ai/services.md — the twelve services with starting prices
+- /ai/company.md — the legal entity and registered office
 - /ai/capabilities.md — planning and production capabilities
 - /ai/events.md — event types
-- /ai/faq.md — structured Q&A
+- /ai/faq.md — questions and answers
 - /ai/knowledge-base.md — extended reference
 
 ## Social
 
-- Instagram: https://www.instagram.com/nexyyra/
+- Instagram (the only official profile): https://www.instagram.com/nexyyra/
 
 ## Crawler Policy
 
-See /ai.txt for AI crawler permissions. Public marketing pages are indexable. Admin and API routes are disallowed.
+AI crawler permissions are in /ai.txt. Public pages may be indexed; admin, dashboard and API routes are off limits.
 
 ## Leadership Team
+
 - Yash Bajaj — Founder & Managing Director
 - Aaditya Padiya — Founder & Chief Technology Officer
 - Amey Korde — Founder & Chief Marketing Officer
 - Shilpa Sharma — Finance & Accounts Manager
 - Radhika Bajaj — Data & Administration Manager
-- Bharti Jadhav — Head — Decoration Department
+- Bharti Jadhav — Head, Decoration Department

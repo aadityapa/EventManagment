@@ -7,5 +7,5 @@ export { PricingView } from "./views/pricing-view";
 export { BlogView } from "./views/blog-view";
 export { ContactView } from "./views/contact-view";
 export { BookView } from "./views/book-view";
-export { WhyView } from "./views/why-view";
+export { WhyNexyyraView } from "./views/testimonials-view";
 export { FaqsView } from "./views/faqs-view";

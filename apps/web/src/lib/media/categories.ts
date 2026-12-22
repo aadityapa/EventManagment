@@ -1,15 +1,19 @@
 import type { MediaCategory, MediaImageFolder } from "./types";
 
-/** User-facing category labels */
+/**
+ * User-facing category labels. These describe what a photo set shows, never
+ * who it was for — the "celebrity" folder label stays neutral because no
+ * client may be named or implied.
+ */
 export const MEDIA_CATEGORY_LABELS: Record<MediaCategory, string> = {
   wedding: "Wedding",
   corporate: "Corporate",
   destination: "Destination",
-  celebrity: "Celebrity",
-  "brand-activation": "Brand Activation",
+  celebrity: "Celebration",
+  "brand-activation": "Brand Promotions",
   venue: "Venue",
-  "award-ceremony": "Award Ceremony",
-  "fashion-show": "Fashion Show",
+  "award-ceremony": "Award Functions",
+  "fashion-show": "Fashion Shows",
 };
 
 export const GALLERY_FILTER_LABELS = [

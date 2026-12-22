@@ -1,14 +1,10 @@
-import { BRAND_INVESTMENTS } from "@/brand/data/content";
+import { generateSEO, faqSchema, offerCatalogSchema, PAGE_SEO } from "@/lib/seo";
 import { PricingView } from "@/brand";
-import { JsonLd } from "@/components/ui";
-import { services } from "@/data/cms";
-import { generateSEO, offerCatalogSchema } from "@/lib/seo";
+import { faqsInCategory } from "@/brand/data/faq";
+import { BRAND_INVESTMENTS } from "@/brand/data/content";
 
 export const metadata = generateSEO({
-  title: "Pricing — Collections and Single Services",
-  description:
-    "Published starting prices: Boutique Experience from ₹10 Lakhs, Signature Gala from ₹35 Lakhs, Grand Masterpiece from ₹1 Crore+. Single services from ₹2 Lakhs. Itemised proposal within 48 hours of a free consultation.",
-  path: "/pricing",
+  ...PAGE_SEO.pricing,
   keywords: [
     "Event Planner Pricing Pune",
     "Wedding Planner Cost Pune",
@@ -17,12 +13,23 @@ export const metadata = generateSEO({
   ],
 });
 
-/* The FAQ JSON-LD is emitted by the page's Accordion (exactly the rendered
-   items); the offer catalogue mirrors the price table and the service ledger. */
+/* The same questions the page's accordion renders (PricingView selects the
+   identical categories), so the FAQ markup never lists an unrendered answer. */
+const PRICING_FAQS = [
+  ...faqsInCategory("Getting started"),
+  ...faqsInCategory("Collections"),
+  ...faqsInCategory("Payments"),
+];
+
 export default function PricingPage() {
+  const faqLd = faqSchema(PRICING_FAQS.map((f) => ({ question: f.question, answer: f.answer })));
+  /* Collections only — the page shows no single-service price list, so none is marked up. */
+  const offersLd = offerCatalogSchema(BRAND_INVESTMENTS);
+
   return (
     <>
-      <JsonLd data={offerCatalogSchema(BRAND_INVESTMENTS, services)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(offersLd) }} />
       <PricingView />
     </>
   );

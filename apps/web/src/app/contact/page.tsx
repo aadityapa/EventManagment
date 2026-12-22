@@ -1,21 +1,16 @@
+import { generateSEO, contactPageSchema, PAGE_SEO } from "@/lib/seo";
 import { ContactView } from "@/brand";
-import { BRAND_REPLY_HOURS_SHORT } from "@/brand/data/content";
-import { JsonLd } from "@/components/ui";
-import { SITE_CONFIG } from "@/lib/constants";
-import { contactPageSchema, generateSEO } from "@/lib/seo";
 
-export const metadata = generateSEO({
-  title: "Contact — Talk to a Planner",
-  description: `Talk to a ${SITE_CONFIG.shortName} planner: call or WhatsApp ${SITE_CONFIG.phone} or email ${SITE_CONFIG.email}. ${BRAND_REPLY_HOURS_SHORT}.`,
-  path: "/contact",
-});
+export const metadata = generateSEO(PAGE_SEO.contact);
 
-/* ContactPage only — the old contact FAQ markup described answers the page
-   no longer renders. Breadcrumb JSON-LD comes from the cover. */
+/* ContactPage markup only — the old FAQ markup described answers this page
+   never renders (and promised 24/7 support, which is not a commitment we make). */
 export default function ContactPage() {
+  const contactLd = contactPageSchema();
+
   return (
     <>
-      <JsonLd data={contactPageSchema()} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactLd) }} />
       <ContactView />
     </>
   );

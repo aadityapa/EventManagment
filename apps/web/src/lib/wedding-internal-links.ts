@@ -1,5 +1,7 @@
 /** Contextual internal links — wedding keyword cannibalization fix */
 
+import { BRAND_REPLY_HOURS_SHORT } from "@/brand/data/reply-hours";
+
 export type ContextualLink = {
   href: string;
   label: string;
@@ -10,20 +12,20 @@ const SERVICE_LINKS: Record<string, ContextualLink[]> = {
   "wedding-planning": [
     {
       href: "/wedding-planner-pune",
-      label: "Wedding Planner Pune",
-      description: "Wedding planning in Pune — venue shortlisting, vendor contracts, and on-ground management of every function.",
+      label: "Wedding Planning in Pune",
+      description: "Venue shortlisting, supplier contracts and on-the-day management of every function, led by one event director.",
     },
     {
       href: "/destination-wedding-planner-pune",
-      label: "Destination Wedding Planner Pune",
+      label: "Destination Weddings from Pune",
       description: "Udaipur, Goa and other destination weddings, planned from our Pune coordination office; international destinations on request.",
     },
   ],
   "destination-weddings": [
     {
       href: "/destination-wedding-planner-pune",
-      label: "Destination Wedding Planner from Pune",
-      description: "Full destination wedding logistics — guest travel, multi-day itineraries, and on-ground hospitality desks.",
+      label: "Destination Weddings, Planned from Pune",
+      description: "Guest flights, room blocks, multi-day itineraries and a hospitality desk at the venue, handled by one team.",
     },
   ],
 };
@@ -32,40 +34,40 @@ const LOCAL_PAGE_LINKS: Record<string, ContextualLink[]> = {
   "wedding-planner-pune": [
     {
       href: "/services/wedding-planning",
-      label: "Wedding Planning Service",
-      description: "Overview of Nexyyra's full-service wedding planning — from mehendi to reception.",
+      label: "Our Wedding Planning",
+      description: "What full-service planning covers, function by function, from the haldi to the reception.",
     },
     {
       href: "/blog/wedding-planner-pune-guide",
-      label: "How to Choose a Wedding Planner in Pune",
-      description: "Questions to ask, red flags, and what full-service planning should include.",
+      label: "What to Ask a Wedding Planner in Pune",
+      description: "The questions worth asking, the warning signs, and what full-service planning should include.",
     },
     {
       href: "/blog/pune-luxury-venues-guide",
-      label: "Pune Luxury Venues Guide",
-      description: "Ballrooms, garden estates, and boutique properties matched to your guest count.",
+      label: "A Guide to Pune Wedding Venues",
+      description: "Hotel ballrooms, lawns and farm estates, matched to your guest count and season.",
     },
     {
       href: "/contact",
-      label: "Contact Nexyyra Pune",
-      description: "Book a free consultation; a planner replies the same day.",
+      label: "Speak to a Planner",
+      description: `Book a free consultation. ${BRAND_REPLY_HOURS_SHORT}.`,
     },
   ],
   "destination-wedding-planner-pune": [
     {
       href: "/services/destination-weddings",
-      label: "Destination Weddings Service",
-      description: "Destination wedding planning — venues, guest logistics, and permits.",
+      label: "Our Destination Wedding Service",
+      description: "Venue shortlisting, guest travel and stays, permissions and every function on site.",
     },
     {
       href: "/blog/udaipur-palace-wedding-guide",
-      label: "Udaipur Palace Wedding Guide",
-      description: "Heritage palace celebrations — venues, guest logistics, and regulatory requirements.",
+      label: "Planning a Palace Wedding in Udaipur",
+      description: "Lake venues, boat transfers, heritage rules and guest stays across several hotels.",
     },
     {
       href: "/blog/goa-beach-wedding-guide",
-      label: "Goa Beach Wedding Guide",
-      description: "Coastal destination weddings — permits, weather backup, and guest experiences.",
+      label: "Planning a Beach Wedding in Goa",
+      description: "The coastal season, beach permissions, sound rules and a covered fallback.",
     },
   ],
 };
@@ -74,34 +76,34 @@ const BLOG_PAGE_LINKS: Record<string, ContextualLink[]> = {
   "wedding-planner-pune-guide": [
     {
       href: "/wedding-planner-pune",
-      label: "Luxury Wedding Planner in Pune",
-      description: "Hire Nexyyra for full-service wedding planning in Pune and Maharashtra.",
+      label: "Wedding Planning in Pune with Nexyyra",
+      description: "One event director for every function, and an itemised proposal within 48 hours of a free consultation.",
     },
   ],
   "destination-wedding-trends-2026": [
     {
       href: "/services/destination-weddings",
-      label: "Destination Weddings Service",
-      description: "Nexyyra's destination wedding planning — Udaipur, Goa and other Indian destinations, and international destinations on request.",
+      label: "Destination Wedding Planning",
+      description: "Udaipur, Jaipur, Goa and other Indian destinations, with international destinations on request.",
     },
     {
       href: "/destination-wedding-planner-pune",
-      label: "Destination Wedding Planner from Pune",
-      description: "Plan your destination celebration with one event director, coordinated from Pune.",
+      label: "Destination Weddings, Planned from Pune",
+      description: "One event director coordinating venue, travel and every function from our Pune office.",
     },
   ],
   "udaipur-palace-wedding-guide": [
     {
       href: "/destination-wedding-planner-pune",
-      label: "Destination Wedding Planner from Pune",
-      description: "Destination planning for Udaipur palace weddings and multi-venue coordination.",
+      label: "Destination Weddings, Planned from Pune",
+      description: "Palace and lake venues in Udaipur, with boats, shuttles and heritage rules planned in advance.",
     },
   ],
   "goa-beach-wedding-guide": [
     {
       href: "/destination-wedding-planner-pune",
-      label: "Destination Wedding Planner from Pune",
-      description: "Beach wedding permits, guest logistics, and weather backup managed from Pune.",
+      label: "Destination Weddings, Planned from Pune",
+      description: "Beach permissions, guest flights and a covered fallback for every open-air function.",
     },
   ],
 };

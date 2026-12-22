@@ -1,9 +1,11 @@
-import { LocalPage } from "@/brand/templates/local-page";
-import { requireLocalSeoPage } from "@/lib/local-seo-pages";
 import { generateSEO } from "@/lib/seo";
+import { getLocalSeoPage } from "@/lib/local-seo-pages";
+import { LocalSeoPageContent } from "@/components/shared/local-seo-page";
+import { notFound } from "next/navigation";
 
 const SLUG = "exhibition-management-pune";
-const page = requireLocalSeoPage(SLUG);
+const page = getLocalSeoPage(SLUG);
+if (!page) throw new Error(`Missing local SEO page: ${SLUG}`);
 
 export const metadata = generateSEO({
   title: page.title,
@@ -13,5 +15,6 @@ export const metadata = generateSEO({
 });
 
 export default function ExhibitionManagementPunePage() {
-  return <LocalPage variant="service" page={page} />;
+  if (!page) notFound();
+  return <LocalSeoPageContent page={page} />;
 }

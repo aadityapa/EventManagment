@@ -1,13 +1,11 @@
 {
-  "id": "/",
   "name": "Nexyyra Events",
   "short_name": "Nexyyra",
-  "description": "Luxury weddings and corporate events, planned end-to-end - Pune, India",
+  "description": "Creating Experiences That Last Forever — weddings, corporate events and celebrations, planned and produced across India",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "background_color": "#050816",
-  "theme_color": "#050816",
+  "background_color": "#0A0A0A",
+  "theme_color": "#C9A227",
   "icons": [
     {
       "src": "/brand/android-chrome-192.png",

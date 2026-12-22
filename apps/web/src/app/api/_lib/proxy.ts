@@ -8,7 +8,7 @@ export async function proxyAuthedJson(args: {
   body?: unknown;
 }) {
   const token = await getAuthToken();
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!token) return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
 
   const base = getApiBase();
   const res = await fetch(`${base}${args.path.startsWith("/") ? args.path : `/${args.path}`}`, {

@@ -26,7 +26,11 @@ export function slugify(text: string): string {
   return text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
 }
 
-export function getWhatsAppUrl(message: string): string {
+/** The one pre-filled WhatsApp greeting — use it for every WhatsApp button. */
+export const DEFAULT_WHATSAPP_MESSAGE = "Hello Nexyyra Events, I'd like to plan an event.";
+
+/** wa.me link to the company number; `getWhatsAppUrl()` pre-fills the default greeting. */
+export function getWhatsAppUrl(message: string = DEFAULT_WHATSAPP_MESSAGE): string {
   // Single source of truth: SITE_CONFIG — no env override (stale deploy vars kept showing an old number).
   return `https://wa.me/${SITE_CONFIG.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }

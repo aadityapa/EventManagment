@@ -1,109 +1,78 @@
 import Link from "next/link";
-import { LEGAL_DOCS, LegalPage, type LegalSection } from "@/brand/templates/legal-page";
+import { StitchRoute } from "@/components/stitch/stitch-route";
+import { PageHero } from "@/components/shared/page-hero";
 import { SITE_CONFIG } from "@/lib/constants";
-import { generateSEO } from "@/lib/seo";
+import { pageSEO } from "@/lib/seo";
+import { LEGAL_UPDATED_LABEL } from "@/lib/sitemap-lastmod";
 
-export const metadata = generateSEO({
-  title: LEGAL_DOCS.terms.title,
-  description: "The terms that apply when you use the Nexyyra Events website or book our event planning services.",
-  path: LEGAL_DOCS.terms.href,
-});
+export const metadata = pageSEO("terms");
 
-const { legalName, shortName } = SITE_CONFIG;
-
-const SECTIONS: LegalSection[] = [
+const SECTIONS: Array<{ title: string; content: React.ReactNode }> = [
   {
-    id: "acceptance",
-    title: "Acceptance of terms",
-    body: (
-      <p>
-        By accessing the {shortName} website or booking our services, you agree to be bound by these Terms and Conditions. If you
-        do not agree, please do not use our services.
-      </p>
-    ),
+    title: "1. Agreeing to These Terms",
+    content: `Using the ${SITE_CONFIG.shortName} website, or booking any of our services, means you accept these Terms and Conditions. If they are not acceptable to you, please do not book with us or use the site.`,
   },
   {
-    id: "services",
-    title: "Services",
-    body: (
-      <p>
-        {legalName} provides event planning, management and coordination services. Service scope, deliverables and pricing are
-        defined in individual booking agreements and proposals.
-      </p>
-    ),
+    title: "2. What We Provide",
+    content: `${SITE_CONFIG.legalName} plans, manages and coordinates events. The exact scope, deliverables and price of your event are set out in your individual proposal and booking agreement, which govern alongside these terms.`,
   },
   {
-    id: "booking-and-payments",
-    title: "Booking and payments",
-    body: (
-      <p>
-        A 30% advance payment is required to confirm all bookings. Remaining payments follow the schedule outlined in your
-        contract. We accept payment through Razorpay, bank transfer and UPI. All prices are subject to 18% GST unless otherwise
-        stated.
-      </p>
-    ),
+    title: "3. Payments",
+    content:
+      "Your date is secured with a 30% advance; the balance falls due in the milestones written into your contract. We accept payment by Razorpay, bank transfer or UPI. Unless a document says otherwise, every price carries 18% GST on top.",
   },
   {
-    id: "cancellation",
-    title: "Cancellation",
-    body: (
-      <p>
-        Cancellations, refunds of the advance and date changes are governed by our{" "}
-        <Link href={LEGAL_DOCS.refund.href} prefetch={false}>
-          {LEGAL_DOCS.refund.title}
+    title: "4. Cancellations and Date Changes",
+    content: (
+      <>
+        What happens when a booking is cancelled or moved — including how much of the advance comes
+        back to you — is set out in one place, our{" "}
+        <Link href="/refund" prefetch={false} className="text-primary hover:underline">
+          Refund &amp; Cancellation Policy
         </Link>
-        . Force majeure events are handled on a case-by-case basis.
-      </p>
+        . Events disrupted by force majeure are dealt with case by case.
+      </>
     ),
   },
   {
-    id: "client-responsibilities",
-    title: "Client responsibilities",
-    body: (
-      <p>
-        Clients must provide accurate event information, timely approvals and access to venues as required. Delays caused by
-        client inaction may incur additional charges.
-      </p>
-    ),
+    title: "5. What We Ask of You",
+    content:
+      "We plan from the information you give us, so it needs to be accurate, approvals need to arrive on time, and venue access must be arranged when we ask for it. Where a delay on the client side adds cost, that cost may be passed on.",
   },
   {
-    id: "liability",
-    title: "Limitation of liability",
-    body: (
-      <p>
-        {legalName}&rsquo;s liability is limited to the total fees paid for the specific event. We are not liable for indirect,
-        incidental or consequential damages arising from event execution.
-      </p>
-    ),
+    title: "6. Limit of Our Liability",
+    content: `${SITE_CONFIG.legalName}'s total liability for any event is capped at the fees actually paid for that event. We accept no liability for indirect, incidental or consequential losses connected to its delivery.`,
   },
   {
-    id: "intellectual-property",
-    title: "Intellectual property",
-    body: (
-      <p>
-        All website content, designs and marketing materials are owned by {legalName}. Event photography and videography usage
-        rights are defined in individual service agreements.
-      </p>
-    ),
+    title: "7. Intellectual Property",
+    content: `Everything on this website — copy, designs and marketing material — belongs to ${SITE_CONFIG.legalName}. Who may use the photography and film from your event is agreed in your individual service agreement.`,
   },
   {
-    id: "governing-law",
-    title: "Governing law",
-    body: (
-      <p>
-        These terms are governed by the laws of India. Disputes shall be subject to the exclusive jurisdiction of courts in
-        Mumbai, Maharashtra.
-      </p>
-    ),
+    title: "8. Governing Law",
+    content:
+      "Indian law governs these terms. Any dispute falls under the exclusive jurisdiction of the courts in Mumbai, Maharashtra.",
   },
 ];
 
 export default function TermsPage() {
   return (
-    <LegalPage
-      doc="terms"
-      lead="The terms that apply when you use this website or book our event planning services."
-      sections={SECTIONS}
-    />
+    <StitchRoute screen="terms">
+    <>
+      <PageHero title="Terms & Conditions" subtitle={`Last updated: ${LEGAL_UPDATED_LABEL}`} />
+
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div className="space-y-8">
+            {SECTIONS.map((section) => (
+              <div key={section.title} className="glass-card p-6">
+                <h2 className="font-display text-xl font-semibold">{section.title}</h2>
+                <p className="mt-3 text-muted leading-relaxed">{section.content}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+    </StitchRoute>
   );
 }

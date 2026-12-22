@@ -1,104 +1,84 @@
-import { ENTITY_FACTS } from "./constants";
+/**
+ * Sitemap lastmod values — the date each URL's content last changed, never the
+ * build clock. Bump the matching date whenever a page's copy changes.
+ */
 
-/** Per-URL lastmod from content updatedAt — not build clock */
-const CONTENT_DATE = ENTITY_FACTS.lastUpdated;
+/** The day every page's copy was rewritten for the current site (August design, new text). */
+export const SITE_COPY_UPDATED = "2026-10-13";
 
 /**
- * "Last updated" of each legal document — the pages print these dates, so the
- * sitemap and the visible line can never disagree. Bump on any wording change.
+ * "Last updated" date of the Privacy Policy, Terms and Conditions and Refund
+ * Policy — all three were rewritten on this day. The legal pages print this
+ * date and the sitemap uses it, so the two can never disagree.
  */
-export const LEGAL_UPDATED = {
-  privacy: "2026-10-08", // payment processors corrected, cookies section added
-  terms: "2026-10-08", // payment methods corrected, cancellations defer to the Refund Policy
-  refund: "2026-06-07",
-} as const;
+export const LEGAL_UPDATED = "2026-10-13";
 
+/** LEGAL_UPDATED as visitors read it, e.g. "13 October 2026" (en-IN, IST). */
+export const LEGAL_UPDATED_LABEL = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+}).format(new Date(`${LEGAL_UPDATED}T12:00:00+05:30`));
+
+const LEGAL_PATHS = ["/privacy", "/terms", "/refund"] as const;
+
+/** Per-route overrides; anything not listed was last changed on SITE_COPY_UPDATED. */
 const STATIC_LASTMOD: Record<string, string> = {
-  "/": CONTENT_DATE,
-  "/about": CONTENT_DATE,
-  "/company": CONTENT_DATE,
-  "/services": CONTENT_DATE,
-  "/portfolio": CONTENT_DATE,
-  "/gallery": CONTENT_DATE,
-  "/why-nexyyra": CONTENT_DATE,
-  "/pricing": "2026-04-01",
-  "/blog": CONTENT_DATE,
-  "/faqs": "2026-05-01",
-  "/contact": CONTENT_DATE,
-  "/book-event": CONTENT_DATE,
-  "/privacy": LEGAL_UPDATED.privacy,
-  "/terms": LEGAL_UPDATED.terms,
-  "/refund": LEGAL_UPDATED.refund,
+  "/privacy": LEGAL_UPDATED,
+  "/terms": LEGAL_UPDATED,
+  "/refund": LEGAL_UPDATED,
 };
 
-const LOCAL_LASTMOD: Record<string, string> = {
-  "event-management-company-pune": CONTENT_DATE,
-  "wedding-planner-pune": CONTENT_DATE,
-  "corporate-event-management-pune": CONTENT_DATE,
-  "luxury-wedding-planner-maharashtra": CONTENT_DATE,
-  "exhibition-management-pune": CONTENT_DATE,
-  "destination-wedding-planner-pune": CONTENT_DATE,
-  "locations-delhi": CONTENT_DATE,
-  "locations-jaipur": CONTENT_DATE,
-  "locations-hyderabad": CONTENT_DATE,
-  "locations-bangalore": CONTENT_DATE,
-  "locations-indore": CONTENT_DATE,
-  "locations-pune": CONTENT_DATE,
-  "locations-mumbai": CONTENT_DATE,
-  "locations-nashik": CONTENT_DATE,
-  "locations-nagpur": CONTENT_DATE,
-  "locations-ahmedabad": CONTENT_DATE,
-  "locations-surat": CONTENT_DATE,
-  "locations-goa": CONTENT_DATE,
-  "locations-udaipur": CONTENT_DATE,
-};
+/** Local landing pages ("wedding-planner-pune") and city pages ("locations-goa"). */
+const LOCAL_LASTMOD: Record<string, string> = {};
 
-const SERVICE_LASTMOD: Record<string, string> = {
-  "wedding-planning": CONTENT_DATE,
-  "destination-weddings": CONTENT_DATE,
-  "corporate-events": "2026-04-15",
-  "birthday-events": "2026-02-01",
-  "product-launches": "2026-03-01",
-  "conferences": "2026-03-01",
-  "exhibitions": "2026-03-20",
-  "concert-management": "2026-02-01",
-  "celebrity-management": "2026-01-15",
-  "brand-promotions": "2026-02-15",
-  "fashion-shows": "2026-01-25",
-  "event-production": "2026-02-01",
-};
+/** Service detail pages by slug. */
+const SERVICE_LASTMOD: Record<string, string> = {};
+
+/** Illustrative concept pages by case-study id. */
+const CONCEPT_LASTMOD: Record<string, string> = {};
 
 export type ChangeFrequency = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
 
 function toDate(iso: string): Date {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? new Date(CONTENT_DATE) : d;
+  return Number.isNaN(d.getTime()) ? new Date(SITE_COPY_UPDATED) : d;
+}
+
+function latest(...isoDates: Array<string | undefined>): string {
+  return isoDates
+    .filter((d): d is string => Boolean(d) && !Number.isNaN(new Date(d as string).getTime()))
+    .reduce((a, b) => (new Date(b) > new Date(a) ? b : a), SITE_COPY_UPDATED);
 }
 
 export function staticPageLastMod(pathname: string): Date {
   const key = pathname || "/";
-  return toDate(STATIC_LASTMOD[key] ?? CONTENT_DATE);
+  return toDate(STATIC_LASTMOD[key] ?? SITE_COPY_UPDATED);
 }
 
 export function localPageLastMod(slug: string): Date {
-  return toDate(LOCAL_LASTMOD[slug] ?? CONTENT_DATE);
+  return toDate(LOCAL_LASTMOD[slug] ?? SITE_COPY_UPDATED);
 }
 
 export function servicePageLastMod(slug: string): Date {
-  return toDate(SERVICE_LASTMOD[slug] ?? CONTENT_DATE);
+  return toDate(SERVICE_LASTMOD[slug] ?? SITE_COPY_UPDATED);
 }
 
 export function portfolioCaseLastMod(id: string): Date {
-  void id;
-  return toDate("2026-01-10");
+  return toDate(CONCEPT_LASTMOD[id] ?? SITE_COPY_UPDATED);
 }
 
-export function blogPostLastMod(publishedAt: string): Date {
-  return toDate(publishedAt);
+/**
+ * A post changes when it is published, edited, or when the site copy was
+ * rewritten — whichever is latest.
+ */
+export function blogPostLastMod(publishedAt: string, modifiedAt?: string): Date {
+  return toDate(latest(publishedAt, modifiedAt));
 }
 
 export function staticPageChangeFreq(pathname: string): ChangeFrequency {
-  if (["/privacy", "/terms", "/refund"].includes(pathname)) return "yearly";
+  if ((LEGAL_PATHS as readonly string[]).includes(pathname)) return "yearly";
   if (pathname === "" || pathname === "/") return "weekly";
   if (["/blog", "/gallery", "/portfolio"].includes(pathname)) return "weekly";
   return "monthly";

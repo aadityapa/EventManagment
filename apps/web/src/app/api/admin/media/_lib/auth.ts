@@ -15,7 +15,7 @@ export async function requireAdminSession(): Promise<
     console.error("[admin/media] NEXTAUTH_SECRET (min 32 chars) is not set");
     return {
       ok: false,
-      response: NextResponse.json({ error: "Authentication is not configured" }, { status: 503 }),
+      response: NextResponse.json({ error: "Sign-in is not set up on this deployment yet." }, { status: 503 }),
     };
   }
 
@@ -23,13 +23,13 @@ export async function requireAdminSession(): Promise<
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json({ error: "Authentication required" }, { status: 401 }),
+      response: NextResponse.json({ error: "Please sign in to manage photos." }, { status: 401 }),
     };
   }
   if (session.role !== "ADMIN" && session.role !== "STAFF") {
     return {
       ok: false,
-      response: NextResponse.json({ error: "Admin access required" }, { status: 403 }),
+      response: NextResponse.json({ error: "Only Nexyyra team accounts can manage photos." }, { status: 403 }),
     };
   }
   return { ok: true, user: session };

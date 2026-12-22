@@ -1,7 +1,7 @@
 # Nexyyra Events — Brand
 
 ## Name
-Nexyyra Events (trade name of Nexyyra Events and Promotions Private Limited)
+Nexyyra Events, the trade name of Nexyyra Events and Promotions Private Limited
 
 ## Tagline
 Creating Experiences That Last Forever
@@ -11,24 +11,24 @@ An event house that plans, designs and produces weddings, corporate events and c
 
 ## Values
 - **Clarity** — published starting prices and an itemised proposal for every event
-- **Accountability** — one dedicated event director from brief to wrap
+- **Accountability** — one dedicated event director from first brief to final wrap
 - **Craft** — décor, staging, lighting and production designed and run in-house
-- **Respect for tradition** — rituals and customs written into the run-of-show; consultations in English, Hindi and Marathi
+- **Respect for tradition** — rituals and customs written into the run-of-show, with consultations in English, Hindi and Marathi
 
 ## Visual identity
-- Royal navy surfaces with gold detailing and a purple accent
-- Typography: Cormorant Garamond, Manrope, Playfair Display
-- Editorial, true-colour event photography
+- Deep midnight surfaces with gold detailing
+- Serif display type (Playfair Display, Cormorant Garamond, Cinzel) with Manrope for reading
+- True-colour event photography, shown large
 
 ## Who we plan for
 - Couples and families planning weddings and destination weddings
 - Companies planning conferences, galas, launches and activations
 - Hosts of milestone birthdays and private celebrations
-- Brands and organisers producing shows, concerts and exhibitions
+- Brands and organisers staging fashion shows, concerts and exhibitions
 
 ## Commitments
-- Free, no-obligation consultation
-- Same-day planner reply, 9am–9pm IST
-- Itemised proposal within 48 hours of the consultation
-- One dedicated event director
-- 30% advance secures the date; balance in milestones via Razorpay, bank transfer or UPI
+- A free, no-obligation consultation
+- Same-day reply, Mon–Sat 9am–9pm IST
+- An itemised proposal within 48 hours of the consultation
+- One dedicated event director for every event
+- A 30% advance secures the date; the balance is paid in milestones by Razorpay, bank transfer or UPI

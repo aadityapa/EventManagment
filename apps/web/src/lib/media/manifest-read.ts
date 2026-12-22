@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import type { MediaManifest } from "./types";
 import { getManifestFilePath } from "./paths";
+import { curateManifest } from "./curation";
 
 async function fileExists(p: string): Promise<boolean> {
   try {
@@ -17,7 +18,8 @@ export async function readMediaManifest(): Promise<MediaManifest | null> {
   if (!(await fileExists(filePath))) return null;
   try {
     const raw = await fs.readFile(filePath, "utf8");
-    return JSON.parse(raw) as MediaManifest;
+    // Committed manifests may carry filename-derived titles/alts — fix on read.
+    return curateManifest(JSON.parse(raw) as MediaManifest);
   } catch {
     return null;
   }

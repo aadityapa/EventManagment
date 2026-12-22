@@ -1,13 +1,28 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { services } from "@/data/cms";
 import { TEAM_MEMBERS } from "@/data/team";
-import { SITE_CONFIG, ENTITY_FACTS } from "./constants";
+import { BRAND_REPLY_HOURS_SHORT } from "@/brand/data/reply-hours";
+import { SITE_CONFIG, SEO_KEYWORDS, ENTITY_FACTS } from "./constants";
 
-/** Static OG fallback (1200×630). Route-level opengraph-image.tsx files override it. */
-const DEFAULT_OG_IMAGE = "/brand/og-default.png";
+/* ────────────────────────────────────────────────────────────────────────────
+   SEO layer — metadata, per-page titles/descriptions and JSON-LD.
 
-interface SEOProps {
+   Honesty rules (DESIGN.md §1): no ratings, reviews, awards, invented venues,
+   coordinates or partners in markup. Exactly one LocalBusiness node exists
+   site-wide (the global graph, registered office in Telhara). Case studies are
+   illustrative concepts, never CreativeWork that Nexyyra produced. Articles are
+   published by the house: the author is always the Organization.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/** Static OG card (1200×630) in public/brand. */
+const DEFAULT_OG_IMAGE = "/brand/nexyyra-og.png";
+
+export interface SEOProps {
+  /** Page title; " | Nexyyra Events" is appended unless that pushes it past 65 characters. */
   title?: string;
+  /** Exact document title, used as-is with no brand suffix (the homepage). Wins over `title`. */
+  fullTitle?: string;
+  /** One or two complete sentences, 160 characters or fewer. Never cut with "…". */
   description?: string;
   keywords?: string[];
   image?: string;
@@ -20,9 +35,9 @@ interface SEOProps {
    * search engines (or share cards) at another URL.
    */
   noIndex?: boolean;
-  /** Robots `follow`; defaults to `!noIndex`. Listing filters are noindex but follow, so their links stay crawlable. */
+  /** Robots `follow`; defaults to `!noIndex`. */
   follow?: boolean;
-  /** Canonical (and og:url) when it differs from `path`, e.g. a filtered listing pointing at its unfiltered base. */
+  /** Canonical (and og:url) when it differs from `path`, e.g. a filtered view pointing at its base page. */
   canonicalPath?: string;
   /**
    * The 404 page. Next.js injects `<meta name="robots" content="noindex">` on
@@ -32,8 +47,11 @@ interface SEOProps {
   notFound?: boolean;
   publishedTime?: string;
   modifiedTime?: string;
+  /** Ignored for articles — articles are always credited to Nexyyra Events. */
   authors?: string[];
   tags?: string[];
+  /** @deprecated Kept so older callers compile. Blog posts use the same " | Nexyyra Events" suffix. */
+  blogPost?: boolean;
 }
 
 const SEO_BRAND = "Nexyyra Events";
@@ -50,7 +68,6 @@ function composeTitle(title?: string): string {
   if (!title) return `${SEO_BRAND} | ${SITE_CONFIG.tagline}`;
   const branded = `${title} | ${SEO_BRAND}`;
   if (branded.length <= MAX_TITLE) return branded;
-  warnInDev(`title is over ${MAX_TITLE} characters with the brand suffix — shorten it: "${branded}"`);
   return title;
 }
 
@@ -70,54 +87,197 @@ function fitDescription(text: string): string {
   return fitted.trimEnd() || text;
 }
 
-/**
- * The twelve services as published in data/cms.ts — the only topic and offer
- * list the schema and meta keywords may state.
- */
+/** Absolute URL for a site path; absolute URLs pass through unchanged. */
+function absolute(src: string): string {
+  return /^https?:\/\//.test(src) ? src : `${SITE_CONFIG.url}${src.startsWith("/") ? "" : "/"}${src}`;
+}
+
+/** The twelve services as published in data/cms.ts — the only topic and offer list the schema may state. */
 const SERVICE_TITLES = services.map((s) => s.title);
 
-const DEFAULT_KEYWORDS = [
-  "Nexyyra Events",
-  "Event Management Company Pune",
-  "Luxury Event Planner Pune",
-  "Wedding Planner Pune",
-  "Destination Wedding Planner India",
-  ...SERVICE_TITLES,
-];
+/** The one price range in markup (LocalBusiness only), from ENTITY_FACTS in constants.ts. */
+export const PRICE_RANGE = ENTITY_FACTS.priceRange;
 
-/**
- * A published "From ₹…" price. Every price on the site is a starting point,
- * so the amount is a minimum (minPrice), never an exact Offer.price.
- */
-export function startingPriceSpecification(minPrice: number) {
-  return { "@type": "PriceSpecification", minPrice, priceCurrency: "INR" };
-}
-
-/** "₹10 Lakhs" → 1000000, "₹1 Crore+" → 10000000 (the BRAND_INVESTMENTS `from` labels). */
-function rupeesFromLabel(label: string): number | undefined {
-  const match = /₹\s*([\d.,]+)\s*(lakhs?|l\b|crores?|cr\b)?/i.exec(label);
-  if (!match) return undefined;
-  const amount = Number(match[1].replace(/,/g, ""));
-  const unit = match[2]?.toLowerCase() ?? "";
-  if (unit.startsWith("c")) return amount * 1_00_00_000;
-  if (unit.startsWith("l")) return amount * 1_00_000;
-  return amount;
-}
+/** Only verified profiles feed `sameAs` — today that is Instagram alone. */
+const SAME_AS = [SITE_CONFIG.social.instagram].filter(Boolean);
 
 /** The global Organization node's @id — reference it instead of emitting a second Organization. */
 export const ORG_ID = `${SITE_CONFIG.url}/#organization`;
-const LOCAL_BUSINESS_ID = `${SITE_CONFIG.url}/#localbusiness`;
-const WEBSITE_ID = `${SITE_CONFIG.url}/#website`;
-/** A team member's Person @id — the fragment is the member's card id on /about. */
+/** The single LocalBusiness node's @id (registered office). */
+export const LOCAL_BUSINESS_ID = `${SITE_CONFIG.url}/#localbusiness`;
+export const WEBSITE_ID = `${SITE_CONFIG.url}/#website`;
+/** A team member's Person @id — the fragment is the member's slug on /about. */
 export const personId = (slug: string) => `${SITE_CONFIG.url}/about#${slug}`;
 
+const slugify = (name: string) => name.trim().toLowerCase().replace(/\s+/g, "-");
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Per-page titles and descriptions — one source for every static route.
+   Use: `export const metadata = generateSEO(PAGE_SEO.about);`
+   Titles carry no brand (generateSEO adds " | Nexyyra Events"); descriptions
+   are complete sentences of 160 characters or fewer.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+export type PageSEOEntry = {
+  title: string;
+  description: string;
+  path: string;
+  fullTitle?: string;
+  noIndex?: boolean;
+  notFound?: boolean;
+};
+
+export const PAGE_SEO = {
+  home: {
+    fullTitle: "Nexyyra Events | Luxury Event Management Company in Pune",
+    title: "Luxury Event Management Company in Pune",
+    description:
+      "Nexyyra Events is a luxury event management company in Pune, planning weddings, corporate events, celebrations and destination events across India.",
+    path: "/",
+  },
+  about: {
+    title: "About Us — Our Team and How We Plan",
+    description:
+      "Meet the team behind Nexyyra Events and see how we plan weddings, corporate events and celebrations, with one event director from first call to last guest.",
+    path: "/about",
+  },
+  company: {
+    title: "Company Information and CIN",
+    description:
+      "Company facts for Nexyyra Events and Promotions Private Limited: CIN U70200ME2026PTC476014, incorporated 2026, registered office in Telhara, Maharashtra.",
+    path: "/company",
+  },
+  services: {
+    title: "Event Services and Starting Prices",
+    description:
+      "Twelve event services from Nexyyra Events: weddings, destination weddings, corporate events, conferences, launches and production, each with a starting price.",
+    path: "/services",
+  },
+  portfolio: {
+    title: "Portfolio — Concepts and Event Photography",
+    description:
+      "Three illustrative event concepts, each labelled Concept, plus a photo archive of wedding décor, reception stages and venue interiors.",
+    path: "/portfolio",
+  },
+  gallery: {
+    title: "Gallery — Event Photography",
+    description:
+      "Photographs from the Nexyyra Events archive: wedding décor, reception stages, venue interiors and the small details that finish a room.",
+    path: "/gallery",
+  },
+  whyNexyyra: {
+    title: "Why Nexyyra — What Working With Us Is Like",
+    description:
+      "Free consultation, a same-day planner reply, an itemised proposal within 48 hours and one event director: what working with Nexyyra Events is like.",
+    path: "/why-nexyyra",
+  },
+  pricing: {
+    title: "Pricing — Collections and Single Services",
+    description:
+      "Boutique Experience from ₹10 Lakhs, Signature Gala from ₹35 Lakhs, Grand Masterpiece from ₹1 Crore+. Single services from ₹2 Lakhs. Prices exclude 18% GST.",
+    path: "/pricing",
+  },
+  blog: {
+    title: "Blog — Event Planning Guides",
+    description:
+      "Planning notes from Nexyyra Events: practical guides to weddings, corporate events and celebrations, from budgets and venues to timelines.",
+    path: "/blog",
+  },
+  faqs: {
+    title: "FAQs — Before You Enquire",
+    description:
+      "Answers on free consultations, starting prices, the 30% advance, milestone payments, destination weddings and how planning works at Nexyyra Events.",
+    path: "/faqs",
+  },
+  contact: {
+    title: "Contact — Talk to a Planner",
+    description: `Call or WhatsApp ${SITE_CONFIG.phone} or email ${SITE_CONFIG.email} to talk to a Nexyyra Events planner. ${BRAND_REPLY_HOURS_SHORT}.`,
+    path: "/contact",
+  },
+  bookEvent: {
+    title: "Get a Free Event Proposal",
+    description:
+      "Tell Nexyyra Events about your wedding, corporate event or celebration: a free consultation, a same-day planner reply and an itemised proposal within 48 hours.",
+    path: "/book-event",
+  },
+  sitemap: {
+    title: "Sitemap",
+    description:
+      "Every public page on the Nexyyra Events website: services, cities, planning guides, illustrative concepts and policies.",
+    path: "/sitemap",
+  },
+  privacy: {
+    title: "Privacy Policy",
+    description:
+      "How Nexyyra Events collects, uses and protects your personal information, and how to exercise your rights.",
+    path: "/privacy",
+  },
+  terms: {
+    title: "Terms and Conditions",
+    description:
+      "The terms that apply when you use the Nexyyra Events website or book our event planning services.",
+    path: "/terms",
+  },
+  refund: {
+    title: "Refund and Cancellation Policy",
+    description: "How refunds, cancellations and date changes work for event bookings with Nexyyra Events.",
+    path: "/refund",
+  },
+  notFound: {
+    title: "Page Not Found",
+    description:
+      "This page didn't make the guest list. Browse the twelve Nexyyra Events services, or talk to a planner for a same-day reply.",
+    path: "",
+    notFound: true,
+  },
+  admin: {
+    title: "Admin",
+    description: "Private administration area for the Nexyyra Events team.",
+    path: "/admin",
+    noIndex: true,
+  },
+  dashboard: {
+    title: "Your Event Dashboard",
+    description: "Follow your bookings, payments and event timeline with Nexyyra Events.",
+    path: "/dashboard",
+    noIndex: true,
+  },
+  vendorDashboard: {
+    title: "Vendor Workspace",
+    description: "A private workspace for vendors working with Nexyyra Events.",
+    path: "/dashboard/vendor",
+    noIndex: true,
+  },
+  login: {
+    title: "Sign In to Your Account",
+    description: "Sign in to see your bookings, payments and event timeline.",
+    path: "/login",
+    noIndex: true,
+  },
+  register: {
+    title: "Create an Account",
+    description: "Create an account to book, pay for and follow your event with Nexyyra Events.",
+    path: "/register",
+    noIndex: true,
+  },
+} as const satisfies Record<string, PageSEOEntry>;
+
+export type PageSEOKey = keyof typeof PAGE_SEO;
+
+/** The page title for a static route path ("/about" → "About Us — …"), for WebPage `name`. */
+export function pageTitleFor(path: string): string | undefined {
+  const entry = Object.values(PAGE_SEO).find((p) => p.path === path && !("notFound" in p));
+  if (!entry) return undefined;
+  return "fullTitle" in entry ? entry.fullTitle : entry.title;
+}
 
 export function generateSEO({
   title,
+  fullTitle: exactTitle,
   description = SITE_CONFIG.description,
-  keywords = DEFAULT_KEYWORDS,
+  keywords = [...SEO_KEYWORDS],
   image = DEFAULT_OG_IMAGE,
-  twitterImage = DEFAULT_OG_IMAGE,
+  twitterImage,
   path = "",
   type = "website",
   noIndex = false,
@@ -129,10 +289,12 @@ export function generateSEO({
   authors,
   tags,
 }: SEOProps = {}): Metadata {
-  const fullTitle = composeTitle(title);
+  const fullTitle = exactTitle ?? composeTitle(title);
   const metaDescription = fitDescription(description);
   const canonical =
-    notFound || (noIndex && canonicalPath === undefined) ? null : `${SITE_CONFIG.url}${canonicalPath ?? path}`;
+    notFound || (noIndex && canonicalPath === undefined) ? null : `${SITE_CONFIG.url}${(canonicalPath ?? path) || "/"}`;
+  const isArticle = type === "article";
+  const authorNames = isArticle ? [SITE_CONFIG.shortName] : authors;
   const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
   const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
   const pinterestVerification = process.env.NEXT_PUBLIC_PINTEREST_SITE_VERIFICATION;
@@ -146,11 +308,11 @@ export function generateSEO({
     title: fullTitle,
     description: metaDescription,
     keywords: keywords.join(", "),
-    authors: authors?.map((name) => ({ name })) ?? [{ name: SITE_CONFIG.name }],
+    authors: authorNames?.map((name) => ({ name })) ?? [{ name: SITE_CONFIG.name }],
     creator: SITE_CONFIG.name,
     publisher: SITE_CONFIG.name,
     metadataBase: new URL(SITE_CONFIG.url),
-    // null (not undefined) so a noindex page does not inherit the layout's homepage canonical.
+    // null (not undefined) so a noindex or 404 page does not inherit the layout's homepage canonical.
     alternates: canonical ? { canonical, languages: { "en-IN": canonical } } : null,
     openGraph: {
       title: fullTitle,
@@ -160,10 +322,10 @@ export function generateSEO({
       images: [{ url: image, width: 1200, height: 630, alt: fullTitle }],
       locale: "en_IN",
       type,
-      ...(type === "article" && {
+      ...(isArticle && {
         publishedTime,
         modifiedTime: modifiedTime ?? publishedTime,
-        authors: authors ?? [SITE_CONFIG.name],
+        authors: [SITE_CONFIG.shortName],
         tags,
       }),
     },
@@ -171,10 +333,10 @@ export function generateSEO({
       card: "summary_large_image",
       title: fullTitle,
       description: metaDescription,
-      images: [twitterImage],
-      // creator/site handles removed — no verified X/Twitter profile on record.
-      // EXTERNAL INPUT REQUIRED: restore once an official @handle exists.
+      images: [twitterImage ?? image],
+      // creator/site handles omitted — no verified X/Twitter profile on record.
     },
+    // A 404 gets exactly one robots tag: the noindex Next.js injects itself.
     robots: notFound
       ? null
       : noIndex
@@ -196,7 +358,61 @@ export function generateSEO({
   };
 }
 
-/** Consolidated global JSON-LD — single @graph for layout (Organization, LocalBusiness, WebSite). */
+/** Metadata for a static route from PAGE_SEO, with optional overrides. */
+export function pageSEO(key: PageSEOKey, overrides: SEOProps = {}): Metadata {
+  return generateSEO({ ...PAGE_SEO[key], ...overrides });
+}
+
+/**
+ * Metadata for an illustrative case-study page. The title always says
+ * "Illustrative Concept"; the description never states venue names, guest
+ * counts or budgets.
+ */
+export function conceptSEO(study: { id: string; title: string; image?: string }): Metadata {
+  return generateSEO({
+    title: `${study.title} · Illustrative Concept`,
+    description: `${study.title} is an illustrative concept, not a delivered event. See the brief, the planning challenge and how Nexyyra Events would approach it.`,
+    path: `/portfolio/${study.id}`,
+    ...(study.image && { image: study.image }),
+  });
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   JSON-LD
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const postalAddress = () => ({
+  "@type": "PostalAddress",
+  streetAddress: SITE_CONFIG.streetAddress,
+  addressLocality: SITE_CONFIG.city,
+  addressRegion: SITE_CONFIG.region,
+  postalCode: SITE_CONFIG.postalCode,
+  addressCountry: "IN",
+});
+
+const serviceAreas = () => ENTITY_FACTS.serviceAreas.map((name) => ({ "@type": "Place", name }));
+
+/** The one LocalBusiness node on the site: the registered office. No coordinates — none are verified. */
+function localBusinessNode() {
+  return {
+    "@type": "LocalBusiness",
+    "@id": LOCAL_BUSINESS_ID,
+    name: SITE_CONFIG.shortName,
+    legalName: SITE_CONFIG.legalName,
+    description: SITE_CONFIG.description,
+    url: SITE_CONFIG.url,
+    telephone: SITE_CONFIG.phone,
+    email: SITE_CONFIG.email,
+    image: absolute(DEFAULT_OG_IMAGE),
+    priceRange: PRICE_RANGE,
+    address: postalAddress(),
+    areaServed: serviceAreas(),
+    knowsLanguage: ENTITY_FACTS.languages,
+    parentOrganization: { "@id": ORG_ID },
+  };
+}
+
+/** Consolidated global JSON-LD — one @graph in the layout: Organization, LocalBusiness, Service, WebSite. */
 export function globalGraphSchema() {
   const { "@context": _epsCtx, ...eventPlanningNode } = eventPlanningServiceSchema();
   void _epsCtx;
@@ -206,7 +422,7 @@ export function globalGraphSchema() {
       {
         "@type": "Organization",
         "@id": ORG_ID,
-        // Display brand as name; legal entity carried by legalName (Google entity guidance).
+        // Trade name as name; the legal entity is carried by legalName.
         name: SITE_CONFIG.shortName,
         legalName: SITE_CONFIG.legalName,
         alternateName: [SITE_CONFIG.legalName, "Nexyyra"],
@@ -215,18 +431,19 @@ export function globalGraphSchema() {
           propertyID: "CIN",
           value: SITE_CONFIG.cin,
         },
+        foundingDate: "2026",
         description: SITE_CONFIG.description,
         url: SITE_CONFIG.url,
         telephone: SITE_CONFIG.phone,
         email: SITE_CONFIG.email,
-        image: `${SITE_CONFIG.url}${DEFAULT_OG_IMAGE}`,
-        logo: `${SITE_CONFIG.url}/brand/nexyyra-logo-dark.svg`,
+        address: postalAddress(),
+        image: absolute(DEFAULT_OG_IMAGE),
+        logo: absolute("/brand/nexyyra-logo-dark.svg"),
         slogan: SITE_CONFIG.tagline,
-        sameAs: Object.values(SITE_CONFIG.social),
+        sameAs: SAME_AS,
         knowsAbout: SERVICE_TITLES,
-        // The three founders shown on /about (owner-confirmed, V7); full Person
-        // nodes are emitted by the /about page under the same @ids.
-        // numberOfEmployees / award / aggregateRating stay removed (unverified).
+        knowsLanguage: ENTITY_FACTS.languages,
+        // Founders as listed in data/team.ts; the /about page emits the full Person nodes under the same @ids.
         founder: TEAM_MEMBERS.filter((m) => m.founder).map((m) => ({
           "@type": "Person",
           "@id": personId(m.slug),
@@ -248,10 +465,10 @@ export function globalGraphSchema() {
             contactType: "sales",
             contactOption: "https://schema.org/WhatsApp",
             areaServed: "IN",
+            availableLanguage: ENTITY_FACTS.languages,
           },
         ],
-        // The twelve published services, each with its page. Prices stay on
-        // /pricing and the service pages, where they are rendered.
+        // The twelve published services, each with its page. Prices live on /pricing and the service pages.
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "Event services",
@@ -267,33 +484,7 @@ export function globalGraphSchema() {
           })),
         },
       },
-      {
-        "@type": "LocalBusiness",
-        "@id": LOCAL_BUSINESS_ID,
-        name: SITE_CONFIG.shortName,
-        description: SITE_CONFIG.description,
-        url: SITE_CONFIG.url,
-        telephone: SITE_CONFIG.phone,
-        email: SITE_CONFIG.email,
-        image: `${SITE_CONFIG.url}${DEFAULT_OG_IMAGE}`,
-        priceRange: "₹₹₹₹",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: SITE_CONFIG.streetAddress,
-          addressLocality: SITE_CONFIG.city,
-          addressRegion: SITE_CONFIG.region,
-          postalCode: SITE_CONFIG.postalCode,
-          addressCountry: "IN",
-        },
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: 21.03,
-          longitude: 76.84,
-        },
-        areaServed: ENTITY_FACTS.serviceAreas.map((name) => ({ "@type": "Place", name })),
-        parentOrganization: { "@id": ORG_ID },
-        additionalType: ["https://schema.org/EventPlanner", "https://schema.org/ProfessionalService"],
-      },
+      localBusinessNode(),
       eventPlanningNode,
       {
         "@type": "WebSite",
@@ -304,7 +495,6 @@ export function globalGraphSchema() {
         description: SITE_CONFIG.description,
         inLanguage: "en-IN",
         publisher: { "@id": ORG_ID },
-        // Sitelinks SearchAction removed — deprecated by Google (no longer surfaced).
       },
     ],
   };
@@ -323,48 +513,13 @@ export function websiteSchema() {
   };
 }
 
+/**
+ * The site's LocalBusiness node — identical to the one in globalGraphSchema()
+ * (same @id, same content), so it can never become a second business.
+ * Prefer referencing LOCAL_BUSINESS_ID over emitting it again.
+ */
 export function organizationSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": LOCAL_BUSINESS_ID,
-    name: SITE_CONFIG.shortName,
-    alternateName: SITE_CONFIG.legalName,
-    identifier: {
-      "@type": "PropertyValue",
-      propertyID: "CIN",
-      value: SITE_CONFIG.cin,
-    },
-    description: SITE_CONFIG.description,
-    url: SITE_CONFIG.url,
-    telephone: SITE_CONFIG.phone,
-    email: SITE_CONFIG.email,
-    image: `${SITE_CONFIG.url}${DEFAULT_OG_IMAGE}`,
-    slogan: SITE_CONFIG.tagline,
-    priceRange: "₹₹₹₹",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: SITE_CONFIG.streetAddress,
-      addressLocality: SITE_CONFIG.city,
-      addressRegion: SITE_CONFIG.region,
-      postalCode: SITE_CONFIG.postalCode,
-      addressCountry: "IN",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 21.03,
-      longitude: 76.84,
-    },
-    areaServed: { "@type": "City", name: "Pune" },
-    sameAs: Object.values(SITE_CONFIG.social),
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      opens: "09:00",
-      closes: "21:00",
-    },
-    parentOrganization: { "@id": ORG_ID },
-  };
+  return { "@context": "https://schema.org", ...localBusinessNode() };
 }
 
 export function entityDefinitionSchema() {
@@ -373,6 +528,7 @@ export function entityDefinitionSchema() {
     "@type": "Organization",
     "@id": ORG_ID,
     name: SITE_CONFIG.shortName,
+    legalName: SITE_CONFIG.legalName,
     alternateName: [SITE_CONFIG.legalName, "Nexyyra"],
     identifier: {
       "@type": "PropertyValue",
@@ -383,11 +539,12 @@ export function entityDefinitionSchema() {
     url: SITE_CONFIG.url,
     knowsAbout: SERVICE_TITLES,
     slogan: SITE_CONFIG.tagline,
-    // numberOfEmployees / award removed — pending verification (see remediation report).
   };
 }
 
+/** BreadcrumbList. Emit it only for trails of two or more items — never on the homepage. */
 export function breadcrumbSchema(items: { name: string; url: string }[]) {
+  if (items.length < 2) warnInDev("breadcrumbSchema() needs at least two items — omit it on the homepage");
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -395,7 +552,7 @@ export function breadcrumbSchema(items: { name: string; url: string }[]) {
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `${SITE_CONFIG.url}${item.url}`,
+      item: absolute(item.url),
     })),
   };
 }
@@ -424,20 +581,50 @@ export function qaPageSchema(qa: { question: string; answer: string; url: string
       acceptedAnswer: {
         "@type": "Answer",
         text: qa.answer,
-        url: `${SITE_CONFIG.url}${qa.url}`,
+        url: absolute(qa.url),
       },
     },
   };
 }
 
-/** WebPage + speakable. `name` is the page's own title (its H1), never the company name. */
+export function howToSchema(howTo: {
+  name: string;
+  description: string;
+  slug: string;
+  steps: { name: string; text: string }[];
+  totalTime?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: howTo.name,
+    description: howTo.description,
+    url: `${SITE_CONFIG.url}/blog/${howTo.slug}`,
+    inLanguage: "en-IN",
+    step: howTo.steps.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.name,
+      text: s.text,
+    })),
+    ...(howTo.totalTime && { totalTime: howTo.totalTime }),
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+/**
+ * WebPage + speakable. `name` is the page's own title (its H1 or its meta
+ * title without the brand) — never the company name. When omitted, the title
+ * of a static route comes from PAGE_SEO; otherwise no name is emitted.
+ */
 export function speakableWebPageSchema(path: string, cssSelectors: string[], name?: string) {
+  const pageName = name ?? pageTitleFor(path);
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": `${SITE_CONFIG.url}${path}#webpage`,
     url: `${SITE_CONFIG.url}${path}`,
-    ...(name && { name }),
+    ...(pageName && { name: pageName }),
     isPartOf: { "@id": WEBSITE_ID },
     speakable: {
       "@type": "SpeakableSpecification",
@@ -453,8 +640,9 @@ export function contactPageSchema() {
     "@type": "ContactPage",
     "@id": `${SITE_CONFIG.url}/contact#webpage`,
     url: `${SITE_CONFIG.url}/contact`,
-    name: `Contact ${SITE_CONFIG.name}`,
-    description: `Contact ${SITE_CONFIG.name} for luxury wedding and corporate event planning in Pune, Maharashtra.`,
+    name: PAGE_SEO.contact.title,
+    description: PAGE_SEO.contact.description,
+    isPartOf: { "@id": WEBSITE_ID },
     mainEntity: { "@id": ORG_ID },
     inLanguage: "en-IN",
   };
@@ -462,14 +650,10 @@ export function contactPageSchema() {
 
 type CollectionPageInput = { name: string; description: string; path: string };
 
-/** CollectionPage node — object form `({ name, description, path })` or legacy positional args. */
+/** CollectionPage node — object form `({ name, description, path })` or the positional `(name, path, description)`. */
 export function collectionPageSchema(page: CollectionPageInput): Record<string, unknown>;
 export function collectionPageSchema(name: string, path: string, description: string): Record<string, unknown>;
-export function collectionPageSchema(
-  nameOrPage: string | CollectionPageInput,
-  path = "",
-  description = "",
-) {
+export function collectionPageSchema(nameOrPage: string | CollectionPageInput, path = "", description = "") {
   const page: CollectionPageInput =
     typeof nameOrPage === "string" ? { name: nameOrPage, path, description } : nameOrPage;
   return {
@@ -485,6 +669,7 @@ export function collectionPageSchema(
   };
 }
 
+/** Event node for a real, dated, public event only. Never use it for concepts or past work. */
 export function eventSchema(event: {
   name: string;
   description: string;
@@ -498,12 +683,8 @@ export function eventSchema(event: {
     name: event.name,
     description: event.description,
     startDate: event.startDate,
-    location: {
-      "@type": "Place",
-      name: event.location,
-      address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
-    },
-    image: event.image,
+    location: { "@type": "Place", name: event.location },
+    image: absolute(event.image),
     organizer: { "@id": ORG_ID },
   };
 }
@@ -521,12 +702,8 @@ type VideoObjectSchemaInput = {
 };
 
 /**
- * Guarded VideoObject helper.
- *
- * Google video indexing expects VideoObject only on real watch pages where the
- * primary purpose is watching a specific video. Decorative/background videos,
- * gallery previews, landing pages, FAQs, contact, pricing, blog listings, and
- * legal pages must never emit VideoObject.
+ * Guarded VideoObject helper: only real watch pages, whose main purpose is one
+ * specific video, may emit VideoObject. Background or decorative video never does.
  */
 export function videoObjectSchema(video: VideoObjectSchemaInput) {
   if (!video.hasDedicatedVideo) return null;
@@ -537,9 +714,7 @@ export function videoObjectSchema(video: VideoObjectSchemaInput) {
     name: video.name,
     description: video.description,
     url: `${SITE_CONFIG.url}${video.path}`,
-    thumbnailUrl: video.thumbnailUrl.startsWith("http")
-      ? video.thumbnailUrl
-      : `${SITE_CONFIG.url}${video.thumbnailUrl}`,
+    thumbnailUrl: absolute(video.thumbnailUrl),
     uploadDate: video.uploadDate,
     ...(video.duration && { duration: video.duration }),
     ...(video.contentUrl && { contentUrl: video.contentUrl }),
@@ -548,24 +723,76 @@ export function videoObjectSchema(video: VideoObjectSchemaInput) {
   };
 }
 
-/** Homepage primary service entity — AEO EventPlanningService */
+/** The company's core service — event planning and production — provided by the Organization. */
 export function eventPlanningServiceSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "EventPlanningService",
+    "@type": "Service",
     "@id": `${SITE_CONFIG.url}/#eventplanning`,
-    name: `${SITE_CONFIG.name} — Luxury Event Planning`,
+    name: "Event planning and production",
     description: SITE_CONFIG.description,
     url: SITE_CONFIG.url,
-    telephone: SITE_CONFIG.phone,
-    email: SITE_CONFIG.email,
-    image: `${SITE_CONFIG.url}${DEFAULT_OG_IMAGE}`,
+    image: absolute(DEFAULT_OG_IMAGE),
     provider: { "@id": ORG_ID },
-    areaServed: ENTITY_FACTS.serviceAreas.map((name) => ({ "@type": "Place", name })),
-    priceRange: ENTITY_FACTS.priceRange,
-    knowsAbout: SERVICE_TITLES,
+    areaServed: serviceAreas(),
     serviceType: SERVICE_TITLES,
   };
+}
+
+/**
+ * Service node for a local landing page or a city page. Use it instead of a
+ * page-level LocalBusiness: the site has exactly one LocalBusiness (the
+ * registered office), and city pages describe where we work, not an office.
+ */
+export function localServiceSchema(page: {
+  /** Site path, e.g. "/wedding-planner-pune" or "/locations/goa". */
+  path: string;
+  /** The page's title (its H1 or meta title without the brand). */
+  name: string;
+  description: string;
+  /** e.g. "Wedding planning"; defaults to "Event planning". */
+  serviceType?: string;
+  /** The city or region the page is about, e.g. "Pune". */
+  areaServed?: string;
+  /** The state, when known, e.g. "Maharashtra". */
+  region?: string;
+}) {
+  const area = page.areaServed
+    ? page.region && page.region !== page.areaServed
+      ? { "@type": "City", name: page.areaServed, containedInPlace: { "@type": "State", name: page.region } }
+      : { "@type": "Place", name: page.areaServed }
+    : { "@type": "Country", name: "India" };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${SITE_CONFIG.url}${page.path}#service`,
+    name: page.name,
+    serviceType: page.serviceType ?? "Event planning",
+    description: page.description,
+    url: `${SITE_CONFIG.url}${page.path}`,
+    provider: { "@id": ORG_ID },
+    areaServed: area,
+  };
+}
+
+/**
+ * A published "From ₹…" price. Every price on the site is a starting point and
+ * excludes 18% GST, so the amount is a minimum (minPrice), never an exact price.
+ */
+export function startingPriceSpecification(minPrice: number) {
+  return { "@type": "PriceSpecification", minPrice, priceCurrency: "INR", valueAddedTaxIncluded: false };
+}
+
+/** "₹10 Lakhs" → 1000000, "₹1 Crore+" → 10000000, "₹35,00,000" → 3500000. */
+function rupeesFromLabel(label: string): number | undefined {
+  const match = /₹\s*([\d.,]+)\s*(lakhs?|l\b|crores?|cr\b)?/i.exec(label);
+  if (!match) return undefined;
+  const amount = Number(match[1].replace(/,/g, ""));
+  if (!Number.isFinite(amount) || amount <= 0) return undefined;
+  const unit = match[2]?.toLowerCase() ?? "";
+  if (unit.startsWith("c")) return amount * 1_00_00_000;
+  if (unit.startsWith("l")) return amount * 1_00_000;
+  return amount;
 }
 
 export function serviceSchema(service: {
@@ -575,7 +802,10 @@ export function serviceSchema(service: {
   image?: string;
   /** The published "From ₹…" price (cms basePrice) — emitted as a minimum, not an exact price. */
   startingPrice?: number;
+  /** @deprecated Use `startingPrice`. Treated the same way: a starting price. */
+  price?: number;
 }) {
+  const from = service.startingPrice ?? service.price;
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -583,22 +813,27 @@ export function serviceSchema(service: {
     name: service.name,
     description: service.description,
     url: `${SITE_CONFIG.url}/services/${service.slug}`,
-    image: service.image,
+    ...(service.image && { image: absolute(service.image) }),
     provider: { "@id": ORG_ID },
-    areaServed: { "@type": "AdministrativeArea", name: "Maharashtra, India" },
-    ...(service.startingPrice && {
+    areaServed: { "@type": "Country", name: "India" },
+    ...(from && {
       offers: {
         "@type": "Offer",
-        priceSpecification: startingPriceSpecification(service.startingPrice),
+        priceSpecification: startingPriceSpecification(from),
         availability: "https://schema.org/InStock",
+        seller: { "@id": ORG_ID },
       },
     }),
   };
 }
 
-/* reviewSchema / aggregateRatingSchema deleted (V6): the site publishes no reviews
+/* reviewSchema / aggregateRatingSchema removed: the site publishes no reviews
    or ratings, so Review/AggregateRating markup would be self-serving spam. */
 
+/**
+ * @deprecated The venue directory is gone and the site names no venues. Kept so
+ * old callers compile; it emits nothing.
+ */
 export function venueSchema(venue: {
   name: string;
   description: string;
@@ -606,22 +841,9 @@ export function venueSchema(venue: {
   city: string;
   capacity: number;
   image?: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "EventVenue",
-    name: venue.name,
-    description: venue.description,
-    url: `${SITE_CONFIG.url}/venues#${venue.slug}`,
-    image: venue.image,
-    maximumAttendeeCapacity: venue.capacity,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: venue.city,
-      addressRegion: "Maharashtra",
-      addressCountry: "IN",
-    },
-  };
+}): null {
+  void venue;
+  return null;
 }
 
 export function articleSchema(article: {
@@ -629,12 +851,9 @@ export function articleSchema(article: {
   description: string;
   slug: string;
   image: string;
-  /**
-   * The byline the page shows, as the Organization's display name (defaults to
-   * the trade name). Articles are published as the house, so the author is
-   * always the global Organization node — no Person nodes, no verified names.
-   */
+  /** Ignored: articles are published by the house, so the author is always the Organization. */
   author?: string;
+  /** From the post's `publishedAt` in data/cms.ts. */
   publishedAt: string;
   modifiedAt?: string;
   tags?: string[];
@@ -646,11 +865,11 @@ export function articleSchema(article: {
     "@type": "Article",
     headline: article.title,
     description: article.description,
-    image: article.image,
+    image: absolute(article.image),
     author: {
       "@type": "Organization",
       "@id": ORG_ID,
-      name: article.author ?? SITE_CONFIG.shortName,
+      name: SITE_CONFIG.shortName,
       url: SITE_CONFIG.url,
     },
     publisher: { "@id": ORG_ID },
@@ -658,9 +877,9 @@ export function articleSchema(article: {
     dateModified: article.modifiedAt ?? article.publishedAt,
     mainEntityOfPage: `${SITE_CONFIG.url}/blog/${article.slug}`,
     url: `${SITE_CONFIG.url}/blog/${article.slug}`,
-    keywords: article.tags?.join(", "),
-    articleSection: article.section,
-    wordCount: article.wordCount,
+    ...(article.tags?.length && { keywords: article.tags.join(", ") }),
+    ...(article.section && { articleSection: article.section }),
+    ...(article.wordCount && { wordCount: article.wordCount }),
     inLanguage: "en-IN",
     isAccessibleForFree: true,
   };
@@ -686,12 +905,45 @@ export function itemListSchema(items: readonly (ListItemInput | ServiceListInput
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      url: item.url.startsWith("http") ? item.url : `${SITE_CONFIG.url}${item.url}`,
-      ...(item.image && { image: item.image }),
+      url: absolute(item.url),
+      ...(item.image && { image: absolute(item.image) }),
     })),
   };
 }
 
+/**
+ * WebPage node for an illustrative case-study page. The concepts are not
+ * delivered events, so this never claims Nexyyra created or produced them:
+ * no CreativeWork, no creator, no venue or location.
+ */
+export function conceptPageSchema(work: {
+  name: string;
+  description: string;
+  slug: string;
+  image?: string;
+  /** Event category, e.g. "Wedding". */
+  genre?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${SITE_CONFIG.url}/portfolio/${work.slug}#webpage`,
+    url: `${SITE_CONFIG.url}/portfolio/${work.slug}`,
+    name: `${work.name} · Illustrative Concept`,
+    description: work.description,
+    ...(work.image && { primaryImageOfPage: { "@type": "ImageObject", url: absolute(work.image) } }),
+    ...(work.genre && { about: { "@type": "Thing", name: `${work.genre} planning concept` } }),
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": ORG_ID },
+    inLanguage: "en-IN",
+  };
+}
+
+/**
+ * @deprecated Use conceptPageSchema. Case studies are illustrative concepts, so
+ * this now returns the same WebPage node; `location` is ignored (venue names
+ * are not stated).
+ */
 export function creativeWorkSchema(work: {
   name: string;
   description: string;
@@ -700,19 +952,13 @@ export function creativeWorkSchema(work: {
   location?: string;
   genre?: string;
 }) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
+  return conceptPageSchema({
     name: work.name,
     description: work.description,
-    url: `${SITE_CONFIG.url}/portfolio/${work.slug}`,
+    slug: work.slug,
     image: work.image,
-    creator: { "@id": ORG_ID },
-    publisher: { "@id": ORG_ID },
-    inLanguage: "en-IN",
-    ...(work.location && { contentLocation: { "@type": "Place", name: work.location } }),
-    ...(work.genre && { genre: work.genre }),
-  };
+    genre: work.genre,
+  });
 }
 
 /** A pre-shaped offer, or a BRAND_INVESTMENTS collection (`from` is the "₹10 Lakhs" string). */
@@ -730,7 +976,7 @@ type ServiceOfferInput = { title: string; slug: string; description: string; bas
  */
 export function offerCatalogSchema(
   collections: readonly CollectionOfferInput[],
-  services: readonly ServiceOfferInput[] = [],
+  serviceRows: readonly ServiceOfferInput[] = [],
 ) {
   const collectionOffers = collections.map((c, i) => {
     const description = "narrative" in c ? c.narrative : c.description;
@@ -748,7 +994,7 @@ export function offerCatalogSchema(
     };
   });
 
-  const serviceOffers = services.map((s, i) => ({
+  const serviceOffers = serviceRows.map((s, i) => ({
     "@type": "Offer",
     position: collectionOffers.length + i + 1,
     name: s.title,
@@ -767,11 +1013,12 @@ export function offerCatalogSchema(
   return {
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
-    name: `${SITE_CONFIG.name} Investment Collections`,
+    name: "Event collections and single services",
     itemListElement: [...collectionOffers, ...serviceOffers],
   };
 }
 
+/** A team member as rendered on /about (the shape of data/team.ts rows). */
 export type PersonInput = {
   slug: string;
   name: string;
@@ -782,32 +1029,66 @@ export type PersonInput = {
   email?: string;
 };
 
-/** One team member as rendered on /about; @id matches the Organization's `founder` refs. */
-export function personSchema(person: PersonInput) {
+/** The older positional shape — still accepted. */
+type LegacyPersonInput = {
+  name: string;
+  jobTitle: string;
+  description: string;
+  image?: string;
+  url?: string;
+  sameAs?: string[];
+};
+
+function toPersonInput(person: PersonInput | LegacyPersonInput): PersonInput {
+  if ("role" in person) return person;
+  return { slug: slugify(person.name), name: person.name, role: person.jobTitle, bio: person.description, image: person.image };
+}
+
+/** One team member; @id matches the Organization's `founder` references. */
+export function personSchema(person: PersonInput | LegacyPersonInput) {
+  const p = toPersonInput(person);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    "@id": personId(person.slug),
-    name: person.name,
-    jobTitle: person.role,
-    description: person.bio,
-    url: personId(person.slug),
-    ...(person.image && { image: person.image.startsWith("http") ? person.image : `${SITE_CONFIG.url}${person.image}` }),
-    ...(person.email && { email: person.email }),
+    "@id": personId(p.slug),
+    name: p.name,
+    jobTitle: p.role,
+    ...(p.bio && { description: p.bio }),
+    url: personId(p.slug),
+    ...(p.image && { image: absolute(p.image) }),
+    ...(p.email && { email: p.email }),
     worksFor: { "@id": ORG_ID },
   };
 }
 
+type LegacyTeamInput = { name: string; role: string; bio: string; image?: string; slug?: string };
+
 /**
- * AboutPage + a Person node for every member rendered on the page. The company
- * is referenced by ORG_ID (the global Organization node), never re-declared.
+ * AboutPage + one Person node for every member rendered on the page. The
+ * company is referenced by ORG_ID (the global Organization node), never
+ * re-declared. Accepts `({ description?, people })` or the older
+ * `(team, founderName)` form; the founder argument is no longer needed.
  */
-export function aboutPageSchema({ description, people = [] }: { description: string; people?: readonly PersonInput[] }) {
+export function aboutPageSchema(input: { description?: string; people?: readonly PersonInput[] }): Record<string, unknown>;
+export function aboutPageSchema(team: readonly LegacyTeamInput[], founderName?: string): Record<string, unknown>;
+export function aboutPageSchema(
+  input: { description?: string; people?: readonly PersonInput[] } | readonly LegacyTeamInput[],
+  founderName?: string,
+) {
+  void founderName;
+  const isLegacy = Array.isArray(input);
+  const people: PersonInput[] = isLegacy
+    ? (input as readonly LegacyTeamInput[]).map((m) => ({ ...m, slug: m.slug ?? slugify(m.name) }))
+    : [...((input as { people?: readonly PersonInput[] }).people ?? [])];
+  const description = isLegacy
+    ? PAGE_SEO.about.description
+    : ((input as { description?: string }).description ?? PAGE_SEO.about.description);
+
   const page = {
     "@type": "AboutPage",
     "@id": `${SITE_CONFIG.url}/about#webpage`,
     url: `${SITE_CONFIG.url}/about`,
-    name: `About ${SITE_CONFIG.shortName}`,
+    name: PAGE_SEO.about.title,
     description,
     isPartOf: { "@id": WEBSITE_ID },
     mainEntity: { "@id": ORG_ID },

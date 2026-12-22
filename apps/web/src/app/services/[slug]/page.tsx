@@ -1,28 +1,35 @@
 import { notFound } from "next/navigation";
-import { ServiceChapter } from "@/brand/templates/service-chapter";
-import { JsonLd } from "@/components/ui";
 import { services } from "@/data/cms";
-import { SITE_CONFIG } from "@/lib/constants";
-import { generateSEO, serviceSchema } from "@/lib/seo";
-import { getServiceSeo } from "@/lib/wedding-internal-links";
+import { getServiceFaqs } from "@/data/service-faqs";
+import { generateSEO, breadcrumbSchema, serviceSchema, faqSchema } from "@/lib/seo";
+import { getServiceContextualLinks, getServicePageIntro, getServiceSeo } from "@/lib/wedding-internal-links";
+import { getServiceMediaFromManifest } from "@/lib/media/query-readonly";
+import { ServiceChapter } from "@/brand/templates/service-chapter";
 
 interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** Per-service OG cards (1200×630) live in public/brand/og — one for each of the twelve slugs. */
-const ogImage = (slug: string) => `/brand/og/service-${slug}.png`;
+/**
+ * This Drive photo shows a real third-party building ("NAVRATNA" facade), so it
+ * must never travel as a page's OG card; those pages fall back to the default
+ * OG image instead.
+ */
+const THIRD_PARTY_BUILDING_ID = "1KEqaLeJksvJosN1aOKzcS3PUPPwAP9n2";
+
+/** The service photo for share cards, or undefined to use the default OG image. */
+function shareImage(image: string): string | undefined {
+  return image.includes(THIRD_PARTY_BUILDING_ID) ? undefined : image;
+}
 
 export async function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }
 
-// Only the twelve published services exist; any other slug is a real 404, not an on-demand render.
-export const dynamicParams = false;
-
 export async function generateMetadata({ params }: ServiceDetailPageProps) {
   const { slug } = await params;
   const service = services.find((s) => s.slug === slug);
+  // A real 404 (not a noIndex page), so the 404 route emits the only robots tag.
   if (!service) notFound();
 
   const seo = getServiceSeo(slug);
@@ -30,8 +37,7 @@ export async function generateMetadata({ params }: ServiceDetailPageProps) {
     title: seo?.title ?? service.title,
     description: seo?.description ?? service.description,
     path: `/services/${slug}`,
-    image: ogImage(slug),
-    twitterImage: ogImage(slug),
+    image: shareImage(service.image),
   });
 }
 
@@ -40,19 +46,38 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
 
-  // Breadcrumb and FAQ JSON-LD come from the rendered Breadcrumbs and Accordion; only the Service node is page-level.
+  const serviceFaqs = getServiceFaqs(slug);
+  const contextualLinks = getServiceContextualLinks(slug);
+  const pageIntro = getServicePageIntro(slug);
+  const galleryAssets = await getServiceMediaFromManifest(slug, 6);
+  const related = services.filter((s) => s.slug !== slug).slice(0, 3);
+  const schema = breadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Services", url: "/services" },
+    { name: service.title, url: `/services/${slug}` },
+  ]);
+  const svcSchema = serviceSchema({
+    name: service.title,
+    description: service.description,
+    slug: service.slug,
+    image: shareImage(service.image),
+    startingPrice: service.basePrice,
+  });
+  const faqLd = faqSchema(serviceFaqs);
+
   return (
     <>
-      <JsonLd
-        data={serviceSchema({
-          name: service.title,
-          description: service.description,
-          slug: service.slug,
-          image: `${SITE_CONFIG.url}${ogImage(slug)}`,
-          startingPrice: service.basePrice,
-        })}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(svcSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <ServiceChapter
+        service={service}
+        faqs={serviceFaqs}
+        related={related}
+        contextualLinks={contextualLinks}
+        pageIntro={pageIntro}
+        galleryAssets={galleryAssets}
       />
-      <ServiceChapter service={service} />
     </>
   );
 }

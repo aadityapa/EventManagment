@@ -1,81 +1,82 @@
-import { LEGAL_DOCS, LegalPage, type LegalSection } from "@/brand/templates/legal-page";
+import { StitchRoute } from "@/components/stitch/stitch-route";
+import { PageHero } from "@/components/shared/page-hero";
 import { SITE_CONFIG } from "@/lib/constants";
-import { generateSEO } from "@/lib/seo";
+import { pageSEO } from "@/lib/seo";
+import { LEGAL_UPDATED_LABEL } from "@/lib/sitemap-lastmod";
 
-export const metadata = generateSEO({
-  title: LEGAL_DOCS.refund.title,
-  description: "Refund, cancellation and rescheduling policy for bookings with Nexyyra Events.",
-  path: LEGAL_DOCS.refund.href,
-});
-
-const SECTIONS: LegalSection[] = [
-  {
-    id: "booking-confirmation",
-    title: "Booking confirmation",
-    body: (
-      <p>
-        A 30% advance payment is required to confirm all bookings with {SITE_CONFIG.shortName}. The remaining balance is due
-        according to your event contract schedule.
-      </p>
-    ),
-  },
-  {
-    id: "cancellation-by-client",
-    title: "Cancellation by the client",
-    body: (
-      <ul>
-        <li>More than 90 days before the event: 80% of the advance is refundable</li>
-        <li>61–90 days before the event: 50% of the advance is refundable</li>
-        <li>30–60 days before the event: 25% of the advance is refundable</li>
-        <li>Less than 30 days: no refund on the advance; vendor costs may apply</li>
-      </ul>
-    ),
-  },
-  {
-    id: "rescheduling",
-    title: "Rescheduling",
-    body: (
-      <p>
-        One complimentary date change is permitted if requested at least 45 days before the event, subject to venue and vendor
-        availability. Additional changes may incur fees.
-      </p>
-    ),
-  },
-  {
-    id: "force-majeure",
-    title: "Force majeure",
-    body: (
-      <p>
-        In cases of government restrictions, natural disasters or circumstances beyond our control, we will work with you to
-        reschedule or provide credit toward a future event.
-      </p>
-    ),
-  },
-  {
-    id: "contact",
-    title: "Contact",
-    body: (
-      <p>
-        For refund requests, write to{" "}
-        <a href={`mailto:${SITE_CONFIG.email}`} data-cta="legal_refund_email" data-cta-location="legal_body">
-          {SITE_CONFIG.email}
-        </a>{" "}
-        or call{" "}
-        <a href={`tel:${SITE_CONFIG.phone.replace(/\s/g, "")}`} data-cta="legal_refund_call" data-cta-location="legal_body">
-          {SITE_CONFIG.phone}
-        </a>
-        .
-      </p>
-    ),
-  },
-];
+export const metadata = pageSEO("refund");
 
 export default function RefundPage() {
   return (
-    <LegalPage
-      doc="refund"
-      lead="How cancellations, date changes and refunds of the advance work for bookings with us."
-      sections={SECTIONS}
-    />
+    <StitchRoute screen="refund">
+    <>
+      <PageHero title="Refund Policy" subtitle={`Last updated: ${LEGAL_UPDATED_LABEL}`} />
+
+      <section className="py-16 md:py-24">
+        <div className="container-page max-w-3xl space-y-8">
+          <div className="glass-card p-6">
+            <h2 className="font-display text-xl font-semibold">1. Securing Your Date</h2>
+            <p className="mt-3 leading-relaxed text-muted">
+              Every booking with {SITE_CONFIG.shortName} is confirmed by a 30% advance. The balance
+              follows in the milestone payments written into your event contract.
+            </p>
+          </div>
+
+          <div className="glass-card p-6">
+            <h2 className="font-display text-xl font-semibold">2. If You Cancel</h2>
+            <p className="mt-3 leading-relaxed text-muted">
+              How much of the advance comes back depends on how far ahead you cancel:
+            </p>
+            <ul className="mt-3 list-inside list-disc space-y-2 text-muted">
+              <li>Over 90 days ahead — we return 80% of the advance</li>
+              <li>61 to 90 days ahead — we return 50% of the advance</li>
+              <li>30 to 60 days ahead — we return 25% of the advance</li>
+              <li>Under 30 days — the advance is not refunded, and vendor costs already committed may apply</li>
+            </ul>
+          </div>
+
+          <div className="glass-card p-6">
+            <h2 className="font-display text-xl font-semibold">3. Moving the Date</h2>
+            <p className="mt-3 leading-relaxed text-muted">
+              Ask at least 45 days ahead and your first date change costs nothing, provided the
+              venue and vendors can accommodate it. A further change may carry a fee.
+            </p>
+          </div>
+
+          <div className="glass-card p-6">
+            <h2 className="font-display text-xl font-semibold">4. Force Majeure</h2>
+            <p className="mt-3 leading-relaxed text-muted">
+              If a government restriction, a natural disaster or anything else beyond anyone&apos;s
+              control stops an event, we work with you on a new date or hold your payment as credit
+              for a future one.
+            </p>
+          </div>
+
+          <div className="glass-card p-6">
+            <h2 className="font-display text-xl font-semibold">5. How Refunds Are Paid</h2>
+            <p className="mt-3 leading-relaxed text-muted">
+              An approved refund is confirmed to you in writing and returned by the method you paid
+              with — Razorpay, bank transfer or UPI.
+            </p>
+          </div>
+
+          <div className="glass-card p-6">
+            <h2 className="font-display text-xl font-semibold">6. Asking for a Refund</h2>
+            <p className="mt-3 leading-relaxed text-muted">
+              Write to{" "}
+              <a href={`mailto:${SITE_CONFIG.email}`} className="text-primary hover:underline">
+                {SITE_CONFIG.email}
+              </a>{" "}
+              with your booking reference, or call{" "}
+              <a href={`tel:${SITE_CONFIG.phone.replace(/\s/g, "")}`} className="text-primary hover:underline">
+                {SITE_CONFIG.phone}
+              </a>{" "}
+              and we will take it from there.
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
+    </StitchRoute>
   );
 }

@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
   if (isMediaReadonly()) {
     return NextResponse.json(
       {
-        error: "Upload is disabled in production. Add images to public/images locally, run media:sync, commit, and redeploy.",
+        error: "Uploads are switched off on the live site. Add photos to the shared photo folder instead.",
       },
       { status: 503 }
     );
@@ -49,13 +49,13 @@ export async function POST(request: NextRequest) {
     const form = await request.formData();
     const file = form.get("file");
     if (!file || !(file instanceof File)) {
-      return NextResponse.json({ error: "No file provided" }, { status: 400 });
+      return NextResponse.json({ error: "Please choose a photo to upload." }, { status: 400 });
     }
     if (!ALLOWED_TYPES.has(file.type)) {
-      return NextResponse.json({ error: "Only JPEG, PNG, WebP, AVIF or GIF images are accepted" }, { status: 400 });
+      return NextResponse.json({ error: "Please upload a JPG, PNG, WebP, AVIF or GIF image." }, { status: 400 });
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      return NextResponse.json({ error: "Image must be 15 MB or smaller" }, { status: 413 });
+      return NextResponse.json({ error: "Please keep each photo to 15 MB or less." }, { status: 413 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -79,6 +79,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, asset }, { status: 201 });
   } catch (err) {
     console.error("[admin/media/upload]", err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: "The upload did not go through. Please try again." }, { status: 500 });
   }
 }

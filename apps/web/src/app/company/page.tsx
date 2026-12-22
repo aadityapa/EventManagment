@@ -1,109 +1,123 @@
 import Link from "next/link";
-import { Commitments, Cover, InquiryPanel, Ledger, Section, type LedgerRow } from "@/components/ui";
-import { ENTITY_FACTS, FOOTER_LEGAL, SITE_CONFIG } from "@/lib/constants";
-import { generateSEO } from "@/lib/seo";
+import { pageSEO, breadcrumbSchema, ORG_ID } from "@/lib/seo";
+import { ENTITY_FACTS, SITE_CONFIG } from "@/lib/constants";
+import { TEAM_MEMBERS } from "@/data/team";
+import { PageHero } from "@/components/shared/page-hero";
 
-export const metadata = generateSEO({
-  // The brand suffix already names the company; the legal name is in the H1 and description.
-  title: "Company Information and CIN",
-  description:
-    "Company facts for Nexyyra Events and Promotions Private Limited: CIN U70200ME2026PTC476014, incorporated 2026, registered office Telhara, Maharashtra.",
-  path: "/company",
-});
+export const metadata = pageSEO("company");
 
-/** Service-area entries that are regions, not cities — said in prose instead of listed. */
+/** Service-area entries that are regions rather than cities — said in prose, not listed. */
 const REGION_AREAS = new Set(["Maharashtra", "India", "International destinations"]);
-const listOf = (items: readonly string[]) => new Intl.ListFormat("en-GB", { type: "conjunction" }).format(items);
 const CITIES = ENTITY_FACTS.serviceAreas.filter((area) => !REGION_AREAS.has(area));
-
-const tel = `tel:${SITE_CONFIG.phone.replace(/\s/g, "")}`;
 const website = SITE_CONFIG.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-/** Contact values in the ledger are CTAs too: the delegated handler reads `data-cta`. */
-function FactLink({ href, cta, children }: { href: string; cta: string; children: string }) {
-  return (
-    <a href={href} className="pg-about-fact-link" data-cta={cta} data-cta-location="company_facts">
-      {children}
-    </a>
-  );
-}
-
-const FACTS: LedgerRow[] = [
-  { id: "legal-name", term: "Legal name", body: SITE_CONFIG.legalName },
-  { id: "trade-name", term: "Trade name", body: SITE_CONFIG.shortName },
-  { id: "cin", term: "CIN", body: SITE_CONFIG.cin },
-  { id: "incorporated", term: "Incorporated", body: "2026, as a private limited company in India" },
-  {
-    id: "registered-office",
-    term: "Registered office",
-    body: `${SITE_CONFIG.streetAddress}, ${SITE_CONFIG.city}, ${SITE_CONFIG.region} ${SITE_CONFIG.postalCode}`,
-  },
-  // No published street address in Pune — the office is named, never located.
-  { id: "pune", term: "Delivery & Coordination Office", body: "Pune, Maharashtra" },
-  { id: "phone", term: "Phone and WhatsApp", body: <FactLink href={tel} cta="company_call">{SITE_CONFIG.phone}</FactLink> },
-  { id: "email", term: "Email", body: <FactLink href={`mailto:${SITE_CONFIG.email}`} cta="company_email">{SITE_CONFIG.email}</FactLink> },
-  { id: "website", term: "Website", body: <FactLink href={SITE_CONFIG.url} cta="company_website">{website}</FactLink> },
-  { id: "languages", term: "Languages", body: listOf(ENTITY_FACTS.languages) },
-  { id: "areas", term: "Service areas", body: `${CITIES.join(", ")}; across India and at international destinations` },
-  { id: "payments", term: "Payment methods", body: "Razorpay, bank transfer or UPI" },
-  { id: "booking", term: "Booking terms", body: "A 30% advance secures the date; the balance is paid in milestones." },
-];
-
-const POLICY_LINKS = [...FOOTER_LEGAL, { href: "/contact", label: "Contact" }];
-
-/**
- * /company (DESIGN.md §10.8): one canonical statement of the legal entity.
- * No JSON-LD beyond the breadcrumb trail — the global graph already carries
- * the Organization, and a second one here would compete with it.
- */
+/** One canonical statement of the legal entity behind the brand. */
 export default function CompanyPage() {
+  const founders = TEAM_MEMBERS.filter((m) => m.founder);
+  const breadcrumbs = breadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Company", url: "/company" },
+  ]);
+  const aboutSchema = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${SITE_CONFIG.url}/company#aboutpage`,
+    url: `${SITE_CONFIG.url}/company`,
+    name: "Company Information and CIN",
+    mainEntity: { "@id": ORG_ID },
+  };
+
+  const facts: Array<{ label: string; value: string }> = [
+    { label: "Legal name", value: SITE_CONFIG.legalName },
+    { label: "Trade name", value: SITE_CONFIG.shortName },
+    { label: "CIN", value: SITE_CONFIG.cin },
+    { label: "Incorporated", value: "2026, as a private limited company in India" },
+    { label: "Website", value: website },
+    { label: "Email", value: SITE_CONFIG.email },
+    { label: "Phone and WhatsApp", value: SITE_CONFIG.phone },
+    { label: "Registered office", value: `${SITE_CONFIG.streetAddress}, ${SITE_CONFIG.city}, ${SITE_CONFIG.region} ${SITE_CONFIG.postalCode}, India` },
+    { label: "Delivery & Coordination Office", value: "Pune, Maharashtra" },
+    { label: "Languages", value: ENTITY_FACTS.languages.join(", ") },
+    { label: "Service areas", value: `${CITIES.join(", ")}; across India and at international destinations` },
+    { label: "Payment methods", value: "Razorpay, bank transfer or UPI" },
+    { label: "Booking terms", value: "A 30% advance secures the date; the balance is paid in milestones." },
+  ];
+
   return (
-    <div className="lux-page">
-      <Cover
-        size="text"
-        eyebrow="Company information"
-        title={SITE_CONFIG.legalName}
-        lead="Registered facts about the company"
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Company", href: "/company" },
-        ]}
-        primary={{ href: "#inquire", cta: "company_cover_proposal" }}
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
+
+      <PageHero
+        title="Company Information"
+        subtitle={SITE_CONFIG.legalName}
       />
 
-      <Section
-        id="facts"
-        number="01"
-        eyebrow="Facts"
-        title="The company on record"
-        lead={`${SITE_CONFIG.shortName} is the trade name of ${SITE_CONFIG.legalName}. The two names refer to the same company.`}
-      >
-        <Ledger as="dl" columns={2} rows={FACTS} ariaLabel="Company facts" className="lux-wide" />
-      </Section>
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div className="space-y-8">
+            <div className="glass-card p-6">
+              <h2 className="font-display text-xl font-semibold">The Company on Record</h2>
+              <p className="mt-3 text-muted leading-relaxed">
+                <strong>{SITE_CONFIG.shortName}</strong> is the trade name of{" "}
+                <strong>{SITE_CONFIG.legalName}</strong>, a private limited company registered in
+                India under CIN {SITE_CONFIG.cin}. The two names describe one and the same company,
+                and <strong>{website}</strong> is its only official website.
+              </p>
+              <dl className="mt-5 space-y-3">
+                {facts.map((f) => (
+                  <div key={f.label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+                    <dt className="min-w-[220px] text-sm font-medium text-muted">{f.label}</dt>
+                    <dd className="text-sm leading-relaxed">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
 
-      <Section
-        id="policies"
-        number="02"
-        eyebrow="Policies"
-        title="How we work with every client"
-        lead="Commitments the company sets and keeps on every booking."
-        lazy
-      >
-        <Commitments variant="grid" expanded />
-        <nav aria-label="Policies and contact" className="pg-about-links">
-          <ul>
-            {POLICY_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} prefetch={false} className="lux-link">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </Section>
+            <div className="glass-card p-6">
+              <h2 className="font-display text-xl font-semibold">Founders &amp; Incorporation</h2>
+              <p className="mt-3 text-muted leading-relaxed">
+                <strong>Yash Bajaj</strong> started the {SITE_CONFIG.shortName} brand, which plans
+                weddings, corporate events, concerts and destination celebrations across India. The
+                business took its present legal form in 2026, when it was incorporated as{" "}
+                {SITE_CONFIG.legalName} with <strong>Aaditya Padiya</strong> and{" "}
+                <strong>Amey Korde</strong> joining as co-founders. Brand and company are one
+                continuous business.
+              </p>
+            </div>
 
-      <InquiryPanel id="inquire" source="contact" variant="compact" className="pg-about-inquiry" />
-    </div>
+            <div className="glass-card p-6">
+              <h2 className="font-display text-xl font-semibold">Leadership</h2>
+              <ul className="mt-3 space-y-2">
+                {founders.map((m) => (
+                  <li key={m.slug} className="text-muted leading-relaxed">
+                    <strong className="text-foreground">{m.name}</strong> — {m.role}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-muted leading-relaxed">
+                Profiles of the whole team are on our{" "}
+                <Link href="/about" className="underline">About page</Link>.
+              </p>
+            </div>
+
+            <div className="glass-card p-6">
+              <h2 className="font-display text-xl font-semibold">Official Profiles</h2>
+              <ul className="mt-3 space-y-2 text-muted">
+                <li>
+                  Instagram:{" "}
+                  <a href={SITE_CONFIG.social.instagram} rel="me noopener" target="_blank" className="underline">
+                    {SITE_CONFIG.social.instagram}
+                  </a>
+                </li>
+              </ul>
+              <p className="mt-3 text-sm text-muted">
+                No other social media profile is run by {SITE_CONFIG.legalName}.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

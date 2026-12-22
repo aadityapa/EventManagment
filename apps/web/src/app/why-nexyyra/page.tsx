@@ -1,17 +1,20 @@
-import { WhyView } from "@/brand";
-import { generateSEO } from "@/lib/seo";
+import { generateSEO, breadcrumbSchema, PAGE_SEO } from "@/lib/seo";
+import { WhyNexyyraView } from "@/brand/views/testimonials-view";
 
-/* /testimonials 308s here (next.config.ts). Breadcrumb JSON-LD comes from the
-   cover; no Review or AggregateRating markup — the page describes commitments
-   and process, not reviews. */
-export const metadata = generateSEO({
-  title: "Why Nexyyra — What Working With Us Is Like",
-  description:
-    "Free consultation, same-day planner reply, itemised proposal within 48 hours and one event director. How Nexyyra Events plans weddings and corporate events, and what we don't do.",
-  path: "/why-nexyyra",
-  noIndex: false,
-});
+/* /testimonials 308s here (next.config.ts). No Review or AggregateRating
+   markup: the page describes commitments and process, not reviews. */
+export const metadata = generateSEO(PAGE_SEO.whyNexyyra);
 
 export default function WhyNexyyraPage() {
-  return <WhyView />;
+  const schema = breadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Why Nexyyra", url: "/why-nexyyra" },
+  ]);
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <WhyNexyyraView />
+    </>
+  );
 }

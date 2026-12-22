@@ -1,18 +1,22 @@
-/* eslint-disable @next/next/no-img-element -- pre-sized WebP wordmark with its own srcset; nothing to optimise */
+"use client";
+
+import { useId, useState } from "react";
 import Link from "next/link";
-import { FairyLights } from "@/components/decor";
-import { UiIcon } from "@/components/icons";
-import { DetailsOpenAtDesktop } from "@/components/ui";
-import { MotionToggle } from "@/components/motion/motion-toggle";
-import { blogPosts, services } from "@/data/cms";
-import { ENTITY_FACTS, FOOTER_LEGAL, SITE_CONFIG } from "@/lib/constants";
+import { usePathname } from "next/navigation";
+import { ArrowRight, ChevronDown, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { cn, getWhatsAppUrl } from "@/lib/utils";
+import { toast } from "sonner";
+import { Logo } from "@/components/branding/logo";
+import { SITE_CONFIG } from "@/lib/constants";
+import { services, blogPosts } from "@/data/cms";
 import { LOCAL_SEO_PAGES } from "@/lib/local-seo-pages";
 import { LOCATION_PAGES } from "@/lib/location-pages";
-import { MAIL_HREF, TEL_HREF, WHATSAPP_HREF, WORDMARK } from "./nav-data";
+import { analytics } from "@/lib/analytics";
+import { submitInquiry } from "@/lib/inquiry-client";
+import { EMAIL_ERROR, isValidEmail } from "@/lib/inquiry";
+import { openCookieSettings } from "@/lib/consent";
 
-type FooterLink = { href: string; label: string };
-
-const QUICK_LINKS: FooterLink[] = [
+const QUICK_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
@@ -24,137 +28,314 @@ const QUICK_LINKS: FooterLink[] = [
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
   { href: "/book-event", label: "Get a Free Proposal" },
-];
+] as const;
 
-// The six Pune/Maharashtra landing pages sit with the city pages: same geographic intent.
-const GROUPS: { title: string; links: FooterLink[] }[] = [
-  { title: "Quick links", links: QUICK_LINKS },
-  { title: "Services", links: services.map((s) => ({ href: `/services/${s.slug}`, label: s.title })) },
+const LEGAL_LINKS = [
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms & Conditions" },
+  { href: "/refund", label: "Refund Policy" },
+  { href: "/company", label: "Company Information" },
+  { href: "/sitemap", label: "Sitemap" },
+] as const;
+
+const FOOTER_DISCOVERY_GROUPS = [
+  {
+    title: "Services",
+    links: services.map((service) => ({ href: `/services/${service.slug}`, label: service.title })),
+  },
   {
     title: "Locations",
-    links: [
-      ...LOCATION_PAGES.map((p) => ({ href: `/locations/${p.slug}`, label: p.city })),
-      ...LOCAL_SEO_PAGES.map((p) => ({ href: `/${p.slug}`, label: p.title })),
-    ],
+    links: LOCATION_PAGES.map((location) => ({
+      href: `/locations/${location.slug}`,
+      label: location.city,
+    })),
   },
-  { title: "Guides", links: blogPosts.slice(-6).map((p) => ({ href: `/blog/${p.slug}`, label: p.title })) },
-];
+  {
+    title: "Guides",
+    links: blogPosts.slice(-6).map((post) => ({ href: `/blog/${post.slug}`, label: post.title })),
+  },
+  {
+    title: "Planning in Pune",
+    links: LOCAL_SEO_PAGES.map((page) => ({ href: `/${page.slug}`, label: page.title })),
+  },
+] as const;
 
-const AREA_SUMMARY = new Set(["Maharashtra", "India", "International destinations"]);
-const CITIES = ENTITY_FACTS.serviceAreas.filter((a) => !AREA_SUMMARY.has(a));
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6.5-.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />
+    </svg>
+  );
+}
+
+/** Instagram is the only verified profile; WhatsApp is a direct line, not a feed. */
+const SOCIAL_LINKS = [
+  {
+    href: SITE_CONFIG.social.instagram,
+    label: "Instagram",
+    ariaLabel: "Nexyyra Events on Instagram",
+    icon: InstagramIcon,
+  },
+  {
+    href: getWhatsAppUrl(),
+    label: "WhatsApp",
+    ariaLabel: "Message Nexyyra Events on WhatsApp",
+    icon: MessageCircle,
+  },
+] as const;
+
+function SocialIconLink({
+  href,
+  ariaLabel,
+  icon: Icon,
+}: {
+  href: string;
+  ariaLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={ariaLabel}
+      className="lux-social transition-transform hover:-translate-y-0.5 hover:scale-105 active:scale-95"
+    >
+      <Icon className="h-5 w-5" />
+    </a>
+  );
+}
+
+function FooterNewsletter() {
+  const [email, setEmail] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = email.trim();
+    if (!isValidEmail(value)) {
+      setError(EMAIL_ERROR);
+      setWhatsappUrl(null);
+      return;
+    }
+    setError(null);
+    setWhatsappUrl(null);
+    setSubmitting(true);
+    analytics.ctaClick("newsletter_subscribe", "footer");
+    const result = await submitInquiry({ source: "newsletter", email: value, company_website: honeypot });
+    setSubmitting(false);
+    if (result.ok) {
+      toast.success("You're subscribed — planning notes will land in your inbox.");
+      setEmail("");
+    } else {
+      setError(result.fieldErrors?.email ?? result.message);
+      setWhatsappUrl(result.whatsappUrl);
+    }
+  };
+
+  return (
+    <div>
+      <form className="lux-newsletter" onSubmit={onSubmit}>
+        {/* Honeypot — invisible to people, filled only by bots. */}
+        <input
+          type="text"
+          name="company_website"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          className="sr-only"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+        />
+        <label htmlFor="footer-newsletter" className="sr-only">Your email address</label>
+        <input
+          id="footer-newsletter"
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Your email address"
+          className="lux-newsletter__input"
+          autoComplete="email"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "footer-newsletter-error" : undefined}
+        />
+        <button
+          type="submit"
+          disabled={submitting}
+          className="lux-newsletter__btn tap-target disabled:opacity-60"
+          aria-label="Join the newsletter"
+        >
+          <ArrowRight className={submitting ? "h-4 w-4 animate-pulse" : "h-4 w-4"} aria-hidden="true" />
+        </button>
+      </form>
+      {error && (
+        <p id="footer-newsletter-error" role="alert" className="mt-2 text-xs text-red-400">
+          {error}
+          {whatsappUrl && (
+            <>
+              {" "}
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2"
+              >
+                Reach us on WhatsApp instead
+              </a>
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function FooterHeading({ children }: { children: React.ReactNode }) {
+  return <h2 className="lux-footer__heading">{children}</h2>;
+}
 
 /**
- * Footer colophon (DESIGN.md §10.0) — a server component; its only client code
- * is DetailsOpenAtDesktop, which collapses the link groups into an exclusive
- * `<details name="footer">` accordion on phones. The groups are server-rendered
- * open (without `name`, so parsing does not close all but one) so crawlers and
- * desktop first paint see every link. Every discovery link skips prefetch.
- * "Cookie settings" re-opens the consent banner (see CookieConsent); beside it,
- * the MotionToggle island switches the site motion preference.
- * Social: Instagram only — the other profiles are unverified.
+ * Collapsible footer section — dropdown-style link groups.
+ * Collapsed by default on every viewport; links remain in the DOM for SEO.
  */
-export function BrandFooter() {
-  const year = new Date().getFullYear();
+function FooterSection({
+  title,
+  ariaLabel,
+  children,
+}: {
+  title: string;
+  ariaLabel?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
+
   return (
-    <footer className="pg-shell-footer">
-      {/* V8 décor: a light string of champagne bulbs along the footer's top border (aria-hidden). */}
-      <FairyLights variant="line" tone="champagne" bulbs={20} className="pg-shell-footer__lights" />
-      <div className="pg-shell-footer__inner">
-        <div className="pg-shell-colophon">
-          <div className="pg-shell-colophon__brand">
-            <Link href="/" prefetch={false} className="pg-shell-wordmark" aria-label={`${SITE_CONFIG.shortName} — Home`}>
-              <img src={WORDMARK.src} srcSet={WORDMARK.srcSet} sizes="72px" alt="" width={WORDMARK.width} height={WORDMARK.height} loading="lazy" decoding="async" />
-            </Link>
-            <p className="pg-shell-colophon__tagline">{SITE_CONFIG.tagline}</p>
-            <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer" className="pg-shell-footer__social" data-cta="footer_instagram" data-cta-location="footer">
-              <UiIcon name="instagram" size={20} />
-              Instagram
-            </a>
+    <nav
+      className={cn("lux-footer-acc", open && "is-open")}
+      aria-label={ariaLabel ?? title}
+    >
+      <h2 className="lux-footer__heading lux-footer-acc__heading">
+        <button
+          type="button"
+          className="lux-footer-acc__trigger tap-target"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {title}
+          <ChevronDown className="lux-footer-acc__chevron" aria-hidden="true" />
+        </button>
+      </h2>
+      <div id={bodyId} className="lux-footer-acc__body">
+        <div className="lux-footer-acc__inner">{children}</div>
+      </div>
+    </nav>
+  );
+}
+
+export function BrandFooter() {
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) return null;
+
+  const telHref = `tel:${SITE_CONFIG.phone.replace(/\s/g, "")}`;
+  const mailHref = `mailto:${SITE_CONFIG.email}`;
+
+  return (
+    <footer className="lux-footer" role="contentinfo">
+      <div className="brand-container">
+        <div className="lux-footer__grid">
+          <div className="lux-footer__brand">
+            <Logo variant="footer" href="/" />
+            <p className="lux-footer__tagline">
+              {SITE_CONFIG.tagline}
+            </p>
+            <div className="lux-footer__socials">
+              {SOCIAL_LINKS.map((s) => (
+                <SocialIconLink key={s.label} {...s} />
+              ))}
+            </div>
           </div>
 
-          <dl className="pg-shell-colophon__facts">
-            <div>
-              <dt>Company</dt>
-              <dd>
-                {SITE_CONFIG.legalName}
-                <br />
-                CIN {SITE_CONFIG.cin}
-              </dd>
-            </div>
-            <div>
-              <dt>Registered office</dt>
-              <dd>
-                {SITE_CONFIG.streetAddress}, {SITE_CONFIG.city}, {SITE_CONFIG.region} {SITE_CONFIG.postalCode}
-              </dd>
-            </div>
-            <div>
-              <dt>Operations</dt>
-              <dd>Delivery &amp; Coordination Office — Pune</dd>
-            </div>
-            <div>
-              <dt>Contact</dt>
-              <dd className="pg-shell-colophon__contact">
-                <a href={TEL_HREF} data-cta="footer_call" data-cta-location="footer">{SITE_CONFIG.phone}</a>
-                <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" data-cta="footer_whatsapp" data-cta-location="footer">WhatsApp a planner</a>
-                <a href={MAIL_HREF} data-cta="footer_email" data-cta-location="footer">{SITE_CONFIG.email}</a>
-              </dd>
-            </div>
-            <div>
-              <dt>Languages</dt>
-              <dd>{ENTITY_FACTS.languages.join(", ")}</dd>
-            </div>
-          </dl>
+          <div className="lux-footer__col">
+            <FooterSection title="On This Site" ariaLabel="Site pages">
+              <ul className="lux-footer__list">
+                {QUICK_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="lux-footer__link">{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </FooterSection>
+          </div>
 
-          <p className="pg-shell-colophon__areas">
-            We plan events in {CITIES.join(", ")} — across India and at international destinations.
-          </p>
+          <div className="lux-footer__col">
+            <FooterHeading>Reach Us</FooterHeading>
+            <ul className="lux-footer__contact">
+              <li>
+                <a href={telHref} className="lux-footer__link">
+                  <Phone className="h-4 w-4 text-[var(--lux-gold)]" aria-hidden /> {SITE_CONFIG.phone}
+                </a>
+              </li>
+              <li>
+                <a href={mailHref} className="lux-footer__link">
+                  <Mail className="h-4 w-4 text-[var(--lux-gold)]" aria-hidden /> {SITE_CONFIG.email}
+                </a>
+              </li>
+              <li className="lux-footer__contact-item">
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--lux-gold)]" aria-hidden /> Registered office: {SITE_CONFIG.streetAddress}, {SITE_CONFIG.city}, {SITE_CONFIG.region} {SITE_CONFIG.postalCode}
+              </li>
+              <li className="lux-footer__contact-item">
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--lux-gold)]" aria-hidden /> {SITE_CONFIG.branchOffice}
+              </li>
+            </ul>
+          </div>
+
+          <div className="lux-footer__col">
+            <FooterHeading>Newsletter</FooterHeading>
+            <p className="lux-footer__tagline">Planning ideas and checklists, sent now and then.</p>
+            <FooterNewsletter />
+          </div>
         </div>
 
-        <DetailsOpenAtDesktop>
-          <nav aria-label="Footer" className="pg-shell-fgroups">
-            {GROUPS.map((group) => (
-              <details key={group.title} open data-group="footer" className="pg-shell-fgroup">
-                <summary>
-                  {group.title}
-                  <UiIcon name="plus" size={20} />
-                </summary>
-                <ul role="list">
+        <div className="mt-10 border-t border-[var(--lux-border)] pt-8">
+          <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-4">
+            {FOOTER_DISCOVERY_GROUPS.map((group) => (
+              <FooterSection key={group.title} title={group.title}>
+                <ul className="lux-footer__list">
                   {group.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} prefetch={false}>{link.label}</Link>
+                      <Link href={link.href} className="lux-footer__link">{link.label}</Link>
                     </li>
                   ))}
                 </ul>
-              </details>
+              </FooterSection>
             ))}
-          </nav>
-        </DetailsOpenAtDesktop>
+          </div>
+        </div>
 
-        <div className="pg-shell-legal">
+        <div className="lux-footer__divider" aria-hidden />
+
+        <div className="lux-footer__bottom">
           <p>
-            © {year} {SITE_CONFIG.legalName}
+            &copy; {new Date().getFullYear()} {SITE_CONFIG.legalName} &middot; CIN {SITE_CONFIG.cin}
+            <br />
+            Registered office: {SITE_CONFIG.streetAddress}, {SITE_CONFIG.city}, {SITE_CONFIG.region} {SITE_CONFIG.postalCode}
           </p>
-          <ul role="list" aria-label="Legal">
-            {FOOTER_LEGAL.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} prefetch={false}>{link.label}</Link>
-              </li>
+          <nav aria-label="Legal" className="lux-footer__legal">
+            {LEGAL_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className="lux-footer__link">{l.label}</Link>
             ))}
-            <li>
-              <Link href="/company" prefetch={false}>Company information</Link>
-            </li>
-            <li>
-              <Link href="/sitemap" prefetch={false}>Sitemap</Link>
-            </li>
-            <li>
-              {/* Plain anchor, not Link: CookieConsent's delegated [data-consent-open] handler re-opens the banner; without JS it lands on the cookie section of the privacy policy. */}
-              <a href="/privacy#cookies" data-consent-open="">Cookie settings</a>
-            </li>
-            <li className="pg-shell-legal__motion">
-              {/* Client island: the site motion preference (DESIGN.md §9); hidden until hydrated. */}
-              <MotionToggle icon={<UiIcon name="play" size={20} />} />
-            </li>
-          </ul>
+            <button type="button" onClick={openCookieSettings} className="lux-footer__link cursor-pointer">
+              Cookie settings
+            </button>
+          </nav>
+          <a href={SITE_CONFIG.url} className="lux-footer__url">www.nexyyra.com</a>
         </div>
       </div>
     </footer>

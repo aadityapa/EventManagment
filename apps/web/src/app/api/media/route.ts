@@ -57,6 +57,6 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     // Log details server-side; never echo internal error text to the public.
     console.error("[api/media]", err);
-    return NextResponse.json({ error: "Failed to load media" }, { status: 500 });
+    return NextResponse.json({ error: "Photos could not be loaded just now." }, { status: 500 });
   }
 }

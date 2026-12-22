@@ -1,5 +1,20 @@
 import { SITE_URL } from "./site-url";
 
+/** Official profiles. Only Instagram is verified to exist; the other keys stay
+    typed (always undefined) so older consumers compile until they drop them.
+    Add a network here only once its official page is live — every value here
+    feeds Organization `sameAs`. */
+type SocialProfiles = {
+  instagram: string;
+  facebook?: string;
+  youtube?: string;
+  linkedin?: string;
+};
+
+const SOCIAL: SocialProfiles = {
+  instagram: "https://www.instagram.com/nexyyra/",
+};
+
 export const SITE_CONFIG = {
   name: process.env.NEXT_PUBLIC_COMPANY_NAME || "Nexyyra Events and Promotions Private Limited",
   legalName: process.env.NEXT_PUBLIC_COMPANY_LEGAL_NAME || "Nexyyra Events and Promotions Private Limited",
@@ -22,13 +37,9 @@ export const SITE_CONFIG = {
   city: "Telhara",
   region: "Maharashtra",
   postalCode: "444108",
-  /** Delivery & coordination office. */
+  /** Delivery & coordination office. No street address exists — never add one. */
   branchOffice: "Delivery & Coordination Office — Pune, Maharashtra, India",
-  /* Only profiles verified to exist — they feed Organization `sameAs`.
-     Add a network here only once its official page is live. */
-  social: {
-    instagram: "https://www.instagram.com/nexyyra/",
-  },
+  social: SOCIAL,
 };
 
 /** Single source of truth for entity facts — SEO, GEO, AEO, llms.txt */
@@ -39,20 +50,50 @@ export const ENTITY_FACTS = {
   languages: ["English", "Hindi", "Marathi"],
   serviceAreas: ["Pune", "Mumbai", "Delhi", "Bangalore", "Hyderabad", "Jaipur", "Indore", "Nashik", "Nagpur", "Ahmedabad", "Surat", "Goa", "Udaipur", "Maharashtra", "India", "International destinations"],
   /* awards removed (Phase-2) — no public proof URLs; restore with citations.
-     knowsAbout and the meta keywords are built in lib/seo.ts from the twelve
-     `services` in data/cms.ts, so they never drift from the services shown. */
+     knowsAbout lists exactly the twelve services in data/cms.ts — nothing the
+     site does not offer. */
+  knowsAbout: [
+    "Wedding Planning",
+    "Destination Weddings",
+    "Corporate Events",
+    "Celebrity Management",
+    "Birthday Events",
+    "Conferences",
+    "Fashion Shows",
+    "Concert Management",
+    "Exhibitions",
+    "Brand Promotions",
+    "Product Launches",
+    "Event Production",
+  ],
   priceRange: "₹2 Lakhs (single services) to ₹1 Crore+ (collections)",
-  consultation: "Complimentary, no obligation — in person, video, or at venue",
-  bookingAdvance: "30% advance secures your date",
-  responseTime: "Tailored proposal within 48 hours of consultation",
-  lastUpdated: "2026-08-06",
+  consultation: "Free and without obligation — in person, on video or at your venue",
+  bookingAdvance: "A 30% advance secures your date",
+  responseTime: "Itemised proposal within 48 hours of your consultation",
+  lastUpdated: "2026-10-13",
 } as const;
 
+/** Default meta keywords — the twelve services and the cities on record. */
+export const SEO_KEYWORDS = [
+  "Event Management Company Pune",
+  "Wedding Planner Pune",
+  "Destination Wedding Planner India",
+  "Corporate Event Management Pune",
+  "Conference Management Pune",
+  "Exhibition Management Pune",
+  "Product Launch Event Planner",
+  "Brand Promotion Events India",
+  "Concert Management India",
+  "Fashion Show Production",
+  "Birthday Event Planner Pune",
+  "Event Production Company Maharashtra",
+];
+
 /**
- * Inquiry / calculator event types: one per service in src/data/cms.ts (labels
- * are the service titles) plus a catch-all. Ids are Prisma `EventType` values
- * so leads reach the Express API unchanged — except EVENT_PRODUCTION, which has
- * no enum value and is sent to the API as OTHER (see /api/inquiry).
+ * Inquiry / booking event types: one per service in src/data/cms.ts (labels
+ * are the service titles). Ids are Prisma `EventType` values so leads reach
+ * the API unchanged — Event Production has no enum value of its own and is
+ * sent as OTHER.
  */
 export const EVENT_TYPES = [
   { id: "WEDDING", label: "Wedding Planning", icon: "Heart" },
@@ -60,34 +101,36 @@ export const EVENT_TYPES = [
   { id: "CORPORATE", label: "Corporate Events", icon: "Building2" },
   { id: "CELEBRITY", label: "Celebrity Management", icon: "Star" },
   { id: "BIRTHDAY", label: "Birthday Events", icon: "Cake" },
-  { id: "CONFERENCE", label: "Conferences", icon: "Presentation" },
+  { id: "CONFERENCE", label: "Conferences", icon: "Users" },
   { id: "FASHION_SHOW", label: "Fashion Shows", icon: "Shirt" },
   { id: "CONCERT", label: "Concert Management", icon: "Music" },
   { id: "EXHIBITION", label: "Exhibitions", icon: "LayoutGrid" },
   { id: "BRAND_PROMOTION", label: "Brand Promotions", icon: "Megaphone" },
   { id: "PRODUCT_LAUNCH", label: "Product Launches", icon: "Rocket" },
-  { id: "EVENT_PRODUCTION", label: "Event Production", icon: "Clapperboard" },
-  { id: "OTHER", label: "Something else", icon: "Sparkles" },
+  { id: "OTHER", label: "Event Production", icon: "Clapperboard" },
 ] as const;
 
+/* Add-on estimates used by the booking wizard's running total. These figures
+   are not part of the published price story (BRAND_INVESTMENTS / services
+   basePrice) — the owner must confirm them before they are shown. */
 export const ADDITIONAL_SERVICES = [
   { id: "photography", label: "Photography", price: 50000 },
-  { id: "videography", label: "Videography", price: 75000 },
-  { id: "decoration", label: "Decoration", price: 100000 },
-  { id: "catering", label: "Catering", pricePerGuest: 800 },
-  { id: "dj", label: "DJ & Entertainment", price: 30000 },
-  { id: "live_band", label: "Live Band", price: 150000 },
-  { id: "makeup", label: "Makeup & Styling", price: 25000 },
-  { id: "transport", label: "Transportation", price: 20000 },
-  { id: "security", label: "Security Team", price: 15000 },
+  { id: "videography", label: "Film & video", price: 75000 },
+  { id: "decoration", label: "Décor & styling", price: 100000 },
+  { id: "catering", label: "Food & beverage", pricePerGuest: 800 },
+  { id: "dj", label: "DJ & music", price: 30000 },
+  { id: "live_band", label: "Live band", price: 150000 },
+  { id: "makeup", label: "Hair & makeup", price: 25000 },
+  { id: "transport", label: "Guest transport", price: 20000 },
+  { id: "security", label: "Event security", price: 15000 },
 ];
 
 /* One price story site-wide (see brand/data/content.ts BRAND_INVESTMENTS):
    Boutique from ₹10L · Signature from ₹35L · Grand Masterpiece from ₹1Cr.
-   Single-service production (décor only, AV only, …) is quoted from the
-   service "basePrice" in data/cms.ts and sits below the Boutique band. */
+   Single-service production starts at the ₹2 Lakhs service floor
+   (services[].basePrice in data/cms.ts). Prices exclude 18% GST. */
 export const BUDGET_RANGES = [
-  { id: "budget-1", label: "Under ₹10 Lakhs", min: 0, max: 1000000 },
+  { id: "budget-1", label: "₹2 – 10 Lakhs", min: 200000, max: 1000000 },
   { id: "budget-2", label: "₹10 – 35 Lakhs", min: 1000000, max: 3500000 },
   { id: "budget-3", label: "₹35 Lakhs – 1 Crore", min: 3500000, max: 10000000 },
   { id: "budget-4", label: "₹1 Crore+", min: 10000000, max: 50000000 },
@@ -98,7 +141,7 @@ export const VENDOR_CATEGORIES = [
   "Anchors", "Makeup Artists", "Security Teams", "Transportation",
 ];
 
-/** Primary nav — ≤7 items per V4 sitemap; secondary routes live in mega-menu + footer. */
+/** Primary nav — seven items; secondary routes live in the Services mega-menu + footer. */
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
@@ -109,7 +152,7 @@ export const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
-/** Secondary routes surfaced in Experiences mega-menu + footer (not primary nav). */
+/** Secondary routes surfaced in the Services mega-menu "Explore" column + footer. */
 export const MEGA_EXPLORE_LINKS = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/gallery", label: "Gallery" },

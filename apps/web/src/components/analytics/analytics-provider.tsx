@@ -4,17 +4,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { Hotjar } from "@/components/analytics/hotjar";
 import { ScrollDepthTracker } from "@/components/analytics/scroll-depth-tracker";
-import { CONSENT_EVENT, readConsent } from "@/components/shared/cookie-consent";
-import { analytics, HOTJAR_ID, whenActivated } from "@/lib/analytics";
-
-function subscribeConsent(onChange: () => void) {
-  window.addEventListener(CONSENT_EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(CONSENT_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
+import { analytics, analyticsAllowed, HOTJAR_ID, whenActivated } from "@/lib/analytics";
+import { subscribeConsent } from "@/lib/consent";
 
 const INTERACTION_EVENTS = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"] as const;
 
@@ -61,27 +52,26 @@ function scheduleActivation(activate: () => void) {
 }
 
 /**
- * Third-party analytics loader — deferred so gtag/Hotjar never compete with
- * page load. Scripts mount on the first user interaction, or on idle a few
- * seconds after the window `load` event, whichever comes first. (gtag queues
- * the pageview whenever it loads, so no data is lost.)
+ * Third-party analytics loader.
  *
- * Nothing loads until the visitor accepts analytics in the cookie banner
- * (India DPDP Act: consent needs a clear affirmative action), and nothing
- * loads while the document is only being prerendered (Speculation Rules).
- * Hotjar mounts only when a real NEXT_PUBLIC_HOTJAR_ID is set; the banner and
- * privacy policy name it under the same condition. Consent is withdrawn from
- * the "Cookie settings" control (see CookieConsent), which unmounts all three.
+ * - Nothing loads until the visitor presses "Accept" in the cookie banner
+ *   (India DPDP Act: consent needs a clear affirmative action). A later
+ *   "Decline" unmounts everything; the banner also clears the cookies.
+ * - Nothing loads off the production hostnames (www.nexyyra.com /
+ *   nexyyra.com), so previews and localhost never report into the live
+ *   property, and nothing loads while the page is only being prerendered.
+ * - Hotjar mounts only when NEXT_PUBLIC_HOTJAR_ID is a real id.
+ * - Scripts are deferred to the first interaction or idle after `load`, so
+ *   gtag/Hotjar never compete with page load.
  *
- * Also owns the ONE delegated click listener for `[data-cta]`, so Button,
- * ActionBar, Footer and index rows stay server components with no onClick.
+ * Also owns one delegated click listener for `[data-cta]` (name) and
+ * `[data-cta-location]`, so server components can be tracked without onClick.
  */
 export function AnalyticsProvider() {
   const [ready, setReady] = useState(false);
-  const consented = useSyncExternalStore(subscribeConsent, () => readConsent() === "accepted", () => false);
+  const allowed = useSyncExternalStore(subscribeConsent, analyticsAllowed, () => false);
 
-  // Delegated CTA tracking. gtag is a no-op until consent + load, so mounting
-  // this early is harmless; keyboard activation of links also fires `click`.
+  // Delegated CTA tracking. trackEvent is a no-op without consent, so this is harmless early.
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const target = event.target;
@@ -94,7 +84,7 @@ export function AnalyticsProvider() {
   }, []);
 
   useEffect(() => {
-    if (ready) return;
+    if (ready || !allowed) return;
 
     let cancelled = false;
     let teardown: (() => void) | undefined;
@@ -109,9 +99,9 @@ export function AnalyticsProvider() {
       cancelled = true;
       teardown?.();
     };
-  }, [ready]);
+  }, [ready, allowed]);
 
-  if (!ready || !consented) return null;
+  if (!ready || !allowed) return null;
 
   return (
     <>

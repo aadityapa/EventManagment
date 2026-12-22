@@ -8,6 +8,7 @@ import {
 } from "./drive-client";
 import { listPublicDriveFolderFiles } from "./drive-public-list";
 import { buildDriveVariants, driveImageUrl } from "./drive-urls";
+import { curateMediaAsset } from "./curation";
 import { readMediaManifest, writeMediaManifest } from "./manifest-read";
 
 const MANIFEST_VERSION = 1;
@@ -90,7 +91,8 @@ function assetFromDriveEntry(
   const height = meta?.height ?? 1280;
   const aspectRatio = width / height;
 
-  return {
+  // curateMediaAsset swaps camera-filename titles/alts for curated notes.
+  return curateMediaAsset({
     id: `${folder}-${baseName}`,
     type: "image",
     folder,
@@ -108,7 +110,7 @@ function assetFromDriveEntry(
     sortOrder: sidecar?.sortOrder,
     createdAt: file.createdTime ?? new Date().toISOString(),
     updatedAt: file.modifiedTime ?? file.createdTime ?? new Date().toISOString(),
-  };
+  });
 }
 
 function hasDriveCredentials(): boolean {

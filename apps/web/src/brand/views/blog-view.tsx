@@ -1,319 +1,217 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Fragment } from "react";
-import { assetForRole, blogLeadRole, EDITORIAL_BAND, type CurationAsset } from "@/brand/data/image-curation";
-import { UiIcon } from "@/components/icons";
-import {
-  Accordion,
-  Button,
-  Cover,
-  Deck,
-  Eyebrow,
-  Heading,
-  InquiryPanel,
-  MediaFrame,
-  OnThisPage,
-  Pagination,
-  Prose,
-  Section,
-  Tabs,
-} from "@/components/ui";
-import { BRAND_REPLY_HOURS } from "@/brand/data/reply-hours";
+import { motion, type TargetAndTransition, type Variants } from "framer-motion";
+import { Calendar, Clock, ArrowUpRight } from "lucide-react";
+import { BrandImage } from "@/brand/primitives/brand-image";
+import { GlassPanel } from "@/brand/primitives/glass-panel";
+import { BRAND_IMAGES, imageAlt } from "@/brand/data/imagery";
 import { blogPosts } from "@/data/cms";
-import { BLOG_AUTHOR, blogCategorySlug, blogEventType, type BlogArticleContent } from "@/data/blog-content";
-import type { ContextualLink } from "@/lib/wedding-internal-links";
-import { formatDate } from "@/lib/utils";
+import { BLOG_AUTHOR } from "@/data/blog-content";
+import { BLOG_CATEGORIES } from "@/data/blog-topics";
+import { DUR, EASE, STAGGER, ScrollReveal, useSafeReducedMotion } from "@/lib/motion";
+import { formatDate, cn } from "@/lib/utils";
 
-export type BlogPost = (typeof blogPosts)[number];
+type CategoryFilter = "All" | (typeof BLOG_CATEGORIES)[number];
 
-export const BLOG_PAGE_SIZE = 12;
+/** Published posts per category, counted from the data so the chips never drift. */
+const CATEGORY_COUNTS = new Map<CategoryFilter, number>(
+  BLOG_CATEGORIES.map((c) => [c, blogPosts.filter((p) => p.category === c).length]),
+);
 
-/** Categories in first-appearance order, straight from the published posts. */
-export const BLOG_CATEGORIES: string[] = [...new Set(blogPosts.map((p) => p.category))];
+/** Only categories with at least one published post get a chip. */
+const CATEGORY_FILTERS: CategoryFilter[] = [
+  "All",
+  ...BLOG_CATEGORIES.filter((c) => (CATEGORY_COUNTS.get(c) ?? 0) > 0),
+];
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const readLabel = (post: BlogPost) => `${post.readTime ?? "6 min"} read`;
-
-/** The lead photo for a category; the editorial pool covers any category without one. */
-export function blogLeadAsset(category: string): CurationAsset {
-  return assetForRole(blogLeadRole(category)) ?? EDITORIAL_BAND[0];
-}
-
-/* ── Listing (/blog?c=&page=) ───────────────────────────────────────── */
-
-export type BlogListing = {
-  category?: string;
-  categorySlug?: string;
-  page: number;
-  pageCount: number;
-  /** Page 1 only: the newest post in the current filter. */
-  featured?: BlogPost;
-  rows: BlogPost[];
-  total: number;
-};
-
-export function blogListingHref(page: number, categorySlug?: string): string {
-  const query = new URLSearchParams();
-  if (categorySlug) query.set("c", categorySlug);
-  if (page > 1) query.set("page", String(page));
-  const qs = query.toString();
-  return qs ? `/blog?${qs}` : "/blog";
-}
+/** "3 min read" — readTime is computed from the article's real word count in data/cms.ts. */
+const readLabel = (readTime: string) => `${readTime} read`;
 
 /**
- * Resolves the crawlable `?c=` / `?page=` params server-side. Returns null for an
- * unknown category or an out-of-range page so the route can 404 instead of
- * serving a duplicate of /blog.
+ * Each card reveals on its own as it enters the viewport. A single reveal on
+ * the whole grid needed 10% of a very tall container in view, which a phone
+ * screen can never show, so the grid stayed hidden. The column offset keeps
+ * the original left-then-right stagger.
  */
-export function resolveBlogListing(c?: string, pageParam?: string): BlogListing | null {
-  // Any `?c=` present (even empty) must be a known slug; the tabs only ever link slugs.
-  const category = c !== undefined ? BLOG_CATEGORIES.find((name) => blogCategorySlug(name) === c) : undefined;
-  if (c !== undefined && !category) return null;
-  if (pageParam !== undefined && !/^[1-9]\d*$/.test(pageParam)) return null;
-
-  const posts = category ? blogPosts.filter((p) => p.category === category) : blogPosts;
-  // The featured post leads page 1; the index paginates the rest.
-  const pool = posts.slice(1);
-  const pageCount = Math.max(1, Math.ceil(pool.length / BLOG_PAGE_SIZE));
-  const page = pageParam ? Number(pageParam) : 1;
-  if (page > pageCount) return null;
-
-  return {
-    category,
-    categorySlug: category ? blogCategorySlug(category) : undefined,
-    page,
-    pageCount,
-    featured: page === 1 ? posts[0] : undefined,
-    rows: pool.slice((page - 1) * BLOG_PAGE_SIZE, page * BLOG_PAGE_SIZE),
-    total: posts.length,
-  };
-}
-
-/** Post index rows: date + category, Cormorant title, excerpt, read time. Shared by /blog and Related. */
-export function BlogPostRows({ posts, location }: { posts: BlogPost[]; location: string }) {
-  return (
-    <ol className="pg-blog-index" role="list">
-      {posts.map((post) => (
-        <li key={post.slug} className="pg-blog-row">
-          <Link
-            href={`/blog/${post.slug}`}
-            prefetch={false}
-            className="pg-blog-row__link"
-            data-cta="blog_post"
-            data-cta-location={location}
-          >
-            <span className="pg-blog-row__meta">
-              <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-              <span className="pg-blog-row__category">{post.category}</span>
-            </span>
-            <Heading as="h3" className="pg-blog-row__title">
-              {post.title}
-            </Heading>
-            <span className="pg-blog-row__excerpt">{post.excerpt}</span>
-            <span className="pg-blog-row__time">{readLabel(post)}</span>
-            <UiIcon name="arrow-right" size={20} className="pg-blog-row__arrow" />
-          </Link>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function PostMeta({ post }: { post: BlogPost }) {
-  return (
-    <>
-      {BLOG_AUTHOR}
-      <span aria-hidden="true"> · </span>
-      <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-      <span aria-hidden="true"> · </span>
-      {readLabel(post)}
-    </>
-  );
-}
-
-export function BlogView({ listing }: { listing: BlogListing }) {
-  const { category, categorySlug, page, pageCount, featured, rows } = listing;
-  const tabs = [
-    { href: "/blog", label: "All", count: blogPosts.length },
-    ...BLOG_CATEGORIES.map((name) => ({
-      href: blogListingHref(1, blogCategorySlug(name)),
-      label: name,
-      count: blogPosts.filter((p) => p.category === name).length,
-    })),
-  ];
-  let chapter = 0;
-
-  return (
-    <div className="lux-page">
-      <Cover
-        size="text"
-        eyebrow="Journal"
-        title="Planning notes"
-        lead="Practical guides to weddings, corporate events and celebrations — budgets, venues, timelines and the questions to ask before you book."
-        primary={{ href: "#inquire", cta: "blog_cover_proposal" }}
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Blog", href: "/blog" },
-        ]}
-      />
-
-      <Tabs items={tabs} current={blogListingHref(1, categorySlug)} ariaLabel="Blog categories" className="pg-blog-tabs" />
-
-      {featured ? (
-        <section id="featured" className="lux-section" aria-labelledby="featured-title">
-          <span className="lux-folio" aria-hidden="true">
-            {pad(++chapter)}
-          </span>
-          <div className="pg-blog-featured">
-            <MediaFrame
-              asset={blogLeadAsset(featured.category).id}
-              ratio="3:2"
-              sizes="(min-width:1024px) 58vw, 100vw"
-              className="pg-blog-featured__media"
-            />
-            <div className="pg-blog-featured__text">
-              <Eyebrow rule="leading">{featured.category}</Eyebrow>
-              <Heading as="h2" id="featured-title">
-                {featured.title}
-              </Heading>
-              <p className="lux-lead">{featured.excerpt}</p>
-              <p className="lux-small">
-                <PostMeta post={featured} />
-              </p>
-              <Button
-                variant="text"
-                href={`/blog/${featured.slug}`}
-                arrow
-                cta="blog_featured"
-                location="blog_index"
-                aria-label={`Read the article: ${featured.title}`}
-              >
-                Read the article
-              </Button>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {rows.length > 0 ? (
-        <Section
-          id="notes"
-          number={pad(++chapter)}
-          eyebrow={category ?? "All notes"}
-          title={category ? `More on ${category.toLowerCase()}` : "Every planning note"}
-          lead={pageCount > 1 ? `Page ${page} of ${pageCount}` : undefined}
-        >
-          <BlogPostRows posts={rows} location="blog_index" />
-          <Pagination
-            page={page}
-            pageCount={pageCount}
-            hrefFor={(p) => blogListingHref(p, categorySlug)}
-            ariaLabel="Blog pages"
-            className="pg-blog-pagination"
-          />
-        </Section>
-      ) : null}
-
-      <InquiryPanel
-        source="contact"
-        variant="compact"
-        lead={`Have a question these notes did not answer? ${BRAND_REPLY_HOURS} Your itemised proposal follows within 48 hours of a free consultation.`}
-      />
-    </div>
-  );
-}
-
-/* ── Article (/blog/[slug]) ─────────────────────────────────────────── */
-
-export type BlogArticleViewProps = {
-  post: BlogPost;
-  content?: BlogArticleContent;
-  related: BlogPost[];
-  links: ContextualLink[];
-  faqs: { question: string; answer: string }[];
+const cardReveal: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: (column: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: DUR.base, ease: EASE.luxe, delay: column * STAGGER.base },
+  }),
 };
 
-export function BlogArticleView({ post, content, related, links, faqs }: BlogArticleViewProps) {
-  const lead = blogLeadAsset(post.category);
-  const sections = content?.sections ?? [];
-  const intro = content?.intro ?? [post.excerpt];
-  const deck = content?.deck;
-  // Chapters after the article continue its numbering.
-  let chapter = sections.length;
+/** Resting state, applied instantly for reduced-motion visitors. */
+const REDUCED_VISIBLE: TargetAndTransition = { opacity: 1, y: 0, transition: { duration: 0 } };
+
+function RevealCard({ column, children }: { column: number; children: ReactNode }) {
+  const reduced = useSafeReducedMotion();
+  return (
+    <motion.div
+      variants={cardReveal}
+      custom={column}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
+      animate={reduced ? REDUCED_VISIBLE : undefined}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function BlogView() {
+  const [category, setCategory] = useState<CategoryFilter>("All");
+  const featured = blogPosts[0];
+
+  const filteredPosts =
+    category === "All" ? blogPosts : blogPosts.filter((p) => p.category === category);
 
   return (
-    <div className="lux-page">
-      <Cover
-        size="text"
-        eyebrow={post.category}
-        title={post.title}
-        lead={
-          <>
-            {post.excerpt}
-            <span className="pg-blog-cover-meta">
-              <PostMeta post={post} />
-            </span>
-          </>
-        }
-        primary={{ href: "#inquire", cta: "blog_post_cover_proposal" }}
-        breadcrumbs={[
-          { name: "Home", href: "/" },
-          { name: "Blog", href: "/blog" },
-          { name: post.title, href: `/blog/${post.slug}` },
-        ]}
-      />
+    <div className="brand-root">
+      {/* Hero */}
+      <section className="relative flex min-h-[68svh] items-end overflow-hidden">
+        <BrandImage
+          src={BRAND_IMAGES.blog[0]}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/45 to-black/20" />
+        <div className="brand-container relative w-full pb-16 pt-32 sm:pb-20">
+          <GlassPanel textSafe className="max-w-2xl px-8 py-10 sm:px-10">
+            <span className="v4-kicker mb-4">Nexyyra Planning Notes</span>
+            <h1 className="v4-display text-white">
+              Planning <span className="v4-gold-text">Notes</span>
+            </h1>
+            <p className="v4-standfirst mt-4 text-white/80">
+              Practical guides to weddings, corporate events and celebrations — budgets, venues and
+              timelines.
+            </p>
+          </GlassPanel>
+        </div>
+      </section>
 
-      <MediaFrame asset={lead.id} ratio="3:2" sizes="(min-width:1280px) 72rem, 100vw" className="pg-blog-lead" />
+      <section className="v4-section">
+        <div className="brand-container">
+          {/* Category chips */}
+          <div
+            role="group"
+            aria-label="Filter the notes by topic"
+            className="mb-10 flex flex-wrap justify-center gap-2"
+          >
+            {CATEGORY_FILTERS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+                className={cn(
+                  "rounded-full border px-4 py-2 text-xs font-semibold transition-all",
+                  category === c
+                    ? "border-[var(--glitz-gold)] bg-[var(--glitz-gold)]/10 text-[var(--glitz-gold)] shadow-[var(--v4-glow-gold)]"
+                    : "border-[var(--glitz-border)] text-muted hover:border-[var(--glitz-gold)]/40"
+                )}
+              >
+                {c}
+                {c !== "All" && (
+                  <span className="ml-1 opacity-60">({CATEGORY_COUNTS.get(c) ?? 0})</span>
+                )}
+              </button>
+            ))}
+          </div>
 
-      <div className={sections.length ? "pg-blog-article" : "pg-blog-article pg-blog-article--single"}>
-        {sections.length ? (
-          <OnThisPage items={sections.map((s) => ({ href: `#${s.id}`, label: s.heading }))} className="pg-blog-contents" />
-        ) : null}
-        <Prose as="article" dropcap className="pg-blog-body">
-          {intro.map((p, i) => (
-            <p key={`intro-${i}`}>{p}</p>
-          ))}
-          {/* Flat children: .lux-prose spacing, the h2 counter and the drop cap all key off direct children. */}
-          {sections.map((section, i) => (
-            <Fragment key={section.id}>
-              <h2 id={section.id}>{section.heading}</h2>
-              {section.paragraphs.map((p, j) => (
-                <p key={j}>{p}</p>
-              ))}
-              {deck && deck.after === i + 1 ? <Deck>{deck.text}</Deck> : null}
-            </Fragment>
-          ))}
-        </Prose>
-      </div>
+          {/* Featured guide */}
+          {category === "All" && featured && (
+            <ScrollReveal preset="reveal" className="mb-12">
+              <Link href={`/blog/${featured.slug}`} className="group block">
+                <GlassPanel className="grid overflow-hidden p-0 lg:grid-cols-2">
+                  <div className="relative min-h-[360px] overflow-hidden">
+                    <BrandImage
+                      src={featured.image}
+                      alt={imageAlt(featured.image)}
+                      fill
+                      sizes="50vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <span className="absolute left-6 top-6 rounded-full bg-[var(--glitz-gold)] px-4 py-1 text-xs font-bold text-[#0A0A0A]">
+                      Featured Guide
+                    </span>
+                  </div>
+                  <div className="flex flex-col justify-center p-8 lg:p-12">
+                    <div className="flex flex-wrap gap-2">
+                      {featured.tags.map((t) => (
+                        <span key={t} className="text-xs font-semibold text-[var(--glitz-gold)]">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                    <h2 className="v4-title mt-4 group-hover:text-[var(--glitz-gold)]">
+                      {featured.title}
+                    </h2>
+                    <p className="v4-body mt-4 text-muted">{featured.excerpt}</p>
+                    <div className="mt-6 flex flex-wrap gap-4 text-sm text-muted">
+                      <span>{BLOG_AUTHOR}</span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        {readLabel(featured.readTime)}
+                      </span>
+                    </div>
+                    <span className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-[var(--glitz-gold)]">
+                      Read the guide{" "}
+                      <ArrowUpRight
+                        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                </GlassPanel>
+              </Link>
+            </ScrollReveal>
+          )}
 
-      {related.length > 0 || links.length > 0 ? (
-        <Section id="related" number={pad(++chapter)} eyebrow="Related" title={`More on ${post.category.toLowerCase()}`} lazy>
-          {related.length > 0 ? <BlogPostRows posts={related} location="blog_related" /> : null}
-          {links.length > 0 ? (
-            <ul className="pg-blog-links" role="list" aria-label="Related pages">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} prefetch={false} className="lux-link pg-blog-links__link" data-cta="blog_contextual" data-cta-location="blog_related">
-                    {link.label}
-                  </Link>
-                  {link.description ? <span className="lux-small">{link.description}</span> : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </Section>
-      ) : null}
-
-      <InquiryPanel source="contact" variant="compact" defaultEventType={blogEventType(post.category)} />
-
-      {faqs.length > 0 ? (
-        <Section id="questions" number={pad(++chapter)} eyebrow="Questions" title="Questions on this topic" lazy>
-          <Accordion
-            name="blog-faq"
-            schema
-            items={faqs.map((faq, i) => ({ id: `faq-${i + 1}`, question: faq.question, answer: faq.answer }))}
-          />
-        </Section>
-      ) : null}
+          {/* Article grid */}
+          <div className="grid gap-8 md:grid-cols-2">
+            {(category === "All" ? blogPosts.slice(1) : filteredPosts).map((post, i) => (
+              <RevealCard key={post.slug} column={i % 2}>
+                <Link href={`/blog/${post.slug}`} className="group block h-full">
+                  <GlassPanel className="h-full overflow-hidden p-0 transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--v4-glow-gold)]">
+                    <div className="relative h-56 overflow-hidden">
+                      <BrandImage
+                        src={post.image}
+                        alt={imageAlt(post.image)}
+                        fill
+                        sizes="50vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-6">
+                      <span className="v4-kicker text-[0.65rem]">{post.category}</span>
+                      <h3 className="mt-2 font-display text-xl font-semibold group-hover:text-[var(--glitz-gold)]">
+                        {post.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-muted line-clamp-2">{post.excerpt}</p>
+                      <p className="mt-4 text-xs text-muted">
+                        {BLOG_AUTHOR} · <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> ·{" "}
+                        {readLabel(post.readTime)}
+                      </p>
+                    </div>
+                  </GlassPanel>
+                </Link>
+              </RevealCard>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,32 +1,29 @@
-import { Accordion, Button, Section } from "@/components/ui";
+"use client";
+
+import { BrandFaqAccordion } from "@/brand/primitives/brand-faq-accordion";
+import type { GlitzFaq } from "@/brand/data/faq";
 import type { ServiceFaq } from "@/data/service-faqs";
 
 type ServiceFaqSectionProps = {
   faqs: ServiceFaq[];
   serviceTitle: string;
   slug: string;
-  number?: string;
 };
 
-/** "Questions" chapter of a service page; the Accordion emits FAQ JSON-LD for exactly the rendered items. */
-export function ServiceFaqSection({ faqs, serviceTitle, slug, number }: ServiceFaqSectionProps) {
+export function ServiceFaqSection({ faqs, serviceTitle, slug }: ServiceFaqSectionProps) {
   if (!faqs.length) return null;
-  const items = faqs.map((f, i) => ({ id: `${slug}-faq-${i + 1}`, question: f.question, answer: f.answer }));
+
+  const items: GlitzFaq[] = faqs.map((f) => ({ ...f, category: serviceTitle }));
 
   return (
-    <Section
-      id="questions"
-      number={number}
-      eyebrow="Questions"
-      title={`Common questions about ${serviceTitle.toLowerCase()}`}
-      actions={
-        <Button variant="text" href="/faqs" cta="service_all_faqs" location={`service_${slug}`} arrow>
-          All questions
-        </Button>
-      }
-      lazy
-    >
-      <Accordion name="service-faq" items={items} schema className="lux-measure" />
-    </Section>
+    <div className="mt-20">
+      <h2 className="font-display text-2xl font-bold">Common Questions</h2>
+      <p className="mt-2 max-w-2xl text-muted">
+        What hosts usually ask about {serviceTitle.toLowerCase()} — pricing, planning and the day itself.
+      </p>
+      <div className="mt-8 max-w-3xl">
+        <BrandFaqAccordion items={items} location={`service_${slug}`} />
+      </div>
+    </div>
   );
 }
