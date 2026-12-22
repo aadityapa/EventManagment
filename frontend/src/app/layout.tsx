@@ -8,6 +8,7 @@ import { ToastProvider } from "@/components/providers/toast-provider";
 import { BrandHeader } from "@/brand/shell/brand-header";
 import { BrandFooter } from "@/brand/shell/brand-footer";
 import { BrandFab } from "@/brand/shell/brand-fab";
+import { AssistantWidget } from "@/components/assistant/assistant-widget";
 import { ErrorBoundary } from "@/components/shared/error-boundary";
 import { SentryInit } from "@/components/monitoring/sentry-init";
 import { CookieConsent } from "@/components/shared/cookie-consent";
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </ErrorBoundary>
             <BrandFooter />
             <BrandFab />
+            <AssistantWidget />
             <CookieConsent />
             <ToastProvider />
           </CinematicProvider>

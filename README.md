@@ -49,5 +49,7 @@ Node 22 or 24. Secrets live in `.env` / `frontend/.env.local` (git-ignored);
   `INQUIRY_EMAIL_TO` in Vercel, or every inquiry falls back to WhatsApp.
 - Also required in Vercel: `NEXTAUTH_SECRET` (admin/dashboard auth) and
   `CRON_SECRET` (daily media sync from Google Drive).
+- AI chat assistant: set `OPENAI_API_KEY` in Vercel (server-side only), or
+  the chat hands every visitor to WhatsApp.
 - Content rules (no unverifiable claims, concept labelling, price story):
   `frontend/DESIGN.md` §1.
