@@ -16,13 +16,13 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: npm ci --prefix apps/web
+        run: npm ci --prefix frontend
 
       - name: Build
-        run: npm run build --prefix apps/web
+        run: npm run build --prefix frontend
         env:
           NEXT_PUBLIC_APP_URL: https://www.nexyyra.com
           NEXT_PUBLIC_API_URL: https://www.nexyyra.com/api
@@ -33,7 +33,7 @@ jobs:
       # chrome-error://chromewebdata/ because no server was listening on :3000.
       - name: Start production server
         run: |
-          nohup npm run start --prefix apps/web > server.log 2>&1 &
+          nohup npm run start --prefix frontend > server.log 2>&1 &
           echo $! > server.pid
 
       - name: Wait for server
@@ -44,7 +44,7 @@ jobs:
       - name: Run Lighthouse CI
         uses: treosh/lighthouse-ci-action@v12
         with:
-          configPath: ./apps/web/lighthouse-budget.json
+          configPath: ./frontend/lighthouse-budget.json
           uploadArtifacts: true
           temporaryPublicStorage: true
 

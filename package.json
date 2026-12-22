@@ -4,34 +4,14 @@
   "private": true,
   "description": "Premium International Event Management Platform",
   "scripts": {
-    "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
-    "dev:https": "node scripts/generate-certs.js && concurrently \"npm run dev:web:https\" \"npm run dev:api\"",
-    "dev:web": "cd apps/web && npm run dev -- -H 0.0.0.0",
-    "dev:web:https": "cd apps/web && npm run dev -- -H 0.0.0.0 --experimental-https --experimental-https-key ../../certs/key.pem --experimental-https-cert ../../certs/cert.pem",
-    "dev:api": "cd server && npm run dev",
-    "build": "cd apps/web && npm run build",
-    "start": "concurrently \"cd apps/web && npm start\" \"cd server && npm start\"",
-    "db:generate": "npx prisma generate --schema=prisma/schema.prisma && node scripts/sync-prisma-client.js",
-    "postinstall": "node scripts/postinstall.js",
-    "db:push": "npx prisma db push --schema=prisma/schema.prisma",
-    "db:seed": "npx ts-node prisma/seed.ts",
-    "media:sync": "cd apps/web && npm run media:sync",
-    "lint": "cd apps/web && npm run lint",
+    "dev": "npm run dev:web",
+    "dev:web": "cd frontend && npm run dev -- -H 0.0.0.0",
+    "build": "cd frontend && npm run build",
+    "start": "cd frontend && npm start",
+    "media:sync": "cd frontend && npm run media:sync",
+    "lint": "cd frontend && npm run lint",
     "stitch:generate": "node scripts/stitch-generate.mjs",
     "stitch:fetch": "node scripts/stitch-fetch-code.mjs",
-    "stitch:all": "node scripts/stitch-batch.mjs",
-    "stitch:batch": "node scripts/stitch-batch.mjs"
-  },
-  "devDependencies": {
-    "@types/bcryptjs": "^2.4.6",
-    "bcryptjs": "^3.0.3",
-    "concurrently": "^9.2.1",
-    "prisma": "^6.8.2",
-    "selfsigned": "^5.5.0",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.8.3"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.19.3"
+    "stitch:all": "node scripts/stitch-batch.mjs"
   }
 }

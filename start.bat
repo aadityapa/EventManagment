@@ -1,6 +1,6 @@
 @echo off
 title Nexyyra Website (local)
-cd /d "%~dp0apps\web"
+cd /d "%~dp0frontend"
 
 echo ============================================
 echo  Nexyyra Events - local website

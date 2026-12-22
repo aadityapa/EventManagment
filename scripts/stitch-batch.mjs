@@ -114,7 +114,7 @@ async function fetchPage(pageName, screenId) {
 }
 
 async function processPage(pageName) {
-  const exportPath = path.join(root, "apps/web/src/lib/stitch/exports", `${pageName}.html`);
+  const exportPath = path.join(root, "frontend/src/lib/stitch/exports", `${pageName}.html`);
   const force = process.argv.includes("--force");
   if (fs.existsSync(exportPath) && !only.length && !force) {
     console.log(`⏭  ${pageName} — already exported, skipping`);

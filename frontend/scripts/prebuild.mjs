@@ -32,4 +32,4 @@ if (process.env.VERCEL === "1" && !hasDriveCredentials() && existsSync(manifestP
 }
 
 run("cache:clean");
-run("media:sync:safe");
+run("media:sync");

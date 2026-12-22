@@ -43,7 +43,7 @@ fs.writeFileSync(htmlPath, html);
 const metaPath = path.join(outDir, `${pageName}.meta.json`);
 fs.writeFileSync(metaPath, JSON.stringify({ projectId, screenId, pageName }, null, 2));
 
-const appStitchDir = path.join(root, "apps/web/src/lib/stitch/exports");
+const appStitchDir = path.join(root, "frontend/src/lib/stitch/exports");
 fs.mkdirSync(appStitchDir, { recursive: true });
 fs.writeFileSync(path.join(appStitchDir, `${pageName}.html`), html);
 fs.writeFileSync(path.join(appStitchDir, `${pageName}.meta.json`), JSON.stringify({ projectId, screenId }, null, 2));

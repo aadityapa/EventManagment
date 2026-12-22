@@ -1443,24 +1443,6 @@ body.brand-body {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
-.destination-map-shell {
-  border-color: var(--lux-border-gold) !important;
-  border-radius: var(--lux-radius-xl) !important;
-  box-shadow: var(--lux-glow) !important;
-  background: linear-gradient(180deg, rgba(7, 10, 24, 0.55), rgba(7, 10, 24, 0.88));
-}
-
-.destination-map-shell .leaflet-control-zoom a {
-  border-color: rgba(216, 178, 106, 0.4) !important;
-  background: rgba(5, 8, 22, 0.88) !important;
-  color: var(--lux-gold) !important;
-}
-
-.destination-map-pin.is-active .destination-map-pin__label {
-  background: rgba(216, 178, 106, 0.92);
-  color: #100b03;
-}
-
 /* Testimonials â€” carousel glass cards */
 .testimonial-lux-card {
   border: 1px solid var(--lux-border);

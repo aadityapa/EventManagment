@@ -10,35 +10,35 @@ certs/
 *.log
 .DS_Store
 Thumbs.db
-apps/web/public/images/*-raw.jpg
-apps/web/public/images/manifest.json
-apps/web/public/images/**/*-640w.webp
-apps/web/public/images/**/*-828w.webp
-apps/web/public/images/**/*-1200w.webp
-apps/web/public/images/**/*-1920w.webp
-apps/web/public/images/**/*.JPG.webp
+frontend/public/images/*-raw.jpg
+frontend/public/images/manifest.json
+frontend/public/images/**/*-640w.webp
+frontend/public/images/**/*-828w.webp
+frontend/public/images/**/*-1200w.webp
+frontend/public/images/**/*-1920w.webp
+frontend/public/images/**/*.JPG.webp
 # Uploaded photos — hosted on Google Drive (sync via npm run media:sync)
-apps/web/public/images/**/*.JPG
-apps/web/public/images/**/*.jpg
-apps/web/public/images/**/*.jpeg
-apps/web/public/images/**/*.JPEG
-apps/web/public/images/**/*.png
-apps/web/public/images/**/*.PNG
-apps/web/public/images/**/*.webp
-!apps/web/public/images/placeholders/**
-!apps/web/public/images/**/.gitkeep
+frontend/public/images/**/*.JPG
+frontend/public/images/**/*.jpg
+frontend/public/images/**/*.jpeg
+frontend/public/images/**/*.JPEG
+frontend/public/images/**/*.png
+frontend/public/images/**/*.PNG
+frontend/public/images/**/*.webp
+!frontend/public/images/placeholders/**
+!frontend/public/images/**/.gitkeep
 # LCP hero poster — must be committed (served locally, never via the Drive proxy)
-!apps/web/public/images/hero/hero-poster.webp
-!apps/web/public/images/hero/hero-poster-mobile.webp
+!frontend/public/images/hero/hero-poster.webp
+!frontend/public/images/hero/hero-poster-mobile.webp
 # V6 covers — exported by npm run media:covers, served locally (LCP)
-!apps/web/public/images/covers/*.webp
+!frontend/public/images/covers/*.webp
 # Drive originals cached by the cover export
-apps/web/.cache/
+frontend/.cache/
 .turbo/
 coverage/
 *.tsbuildinfo
-apps/web/data/leads.json
-# Local logo uploads — canonical copy lives in apps/web/scripts/assets/
+frontend/data/leads.json
+# Local logo uploads — canonical copy lives in frontend/scripts/assets/
 nexyyra without background*.png
 ChatGPT Image*.png
 

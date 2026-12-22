@@ -4,7 +4,7 @@
     {
       "name": "web-prod",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["start", "--prefix", "apps/web"],
+      "runtimeArgs": ["start", "--prefix", "frontend"],
       "port": 3000
     }
   ]
