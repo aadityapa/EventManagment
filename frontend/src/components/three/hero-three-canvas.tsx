@@ -1,21 +1,10 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
 import * as THREE from "three";
-
-function useHero3DEnabled() {
-  return useMemo(() => {
-    if (typeof window === "undefined") return false;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-    const memory = (navigator as unknown as { deviceMemory?: number }).deviceMemory;
-    const cores = navigator.hardwareConcurrency ?? 4;
-
-    // Conservative defaults: keep the site smooth on low-end devices.
-    return !reduced && (memory === undefined || memory >= 4) && cores >= 4;
-  }, []);
-}
+import { useIdleDesktopMount } from "./use-idle-desktop-mount";
 
 function GoldKnot() {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -100,7 +89,14 @@ function Scene() {
 }
 
 export function HeroThreeCanvas() {
-  const enabled = useHero3DEnabled();
+  // This decorative backdrop keeps its historical looser gate: it also runs
+  // on sub-desktop widths and ignores Save-Data, mounting without the
+  // load+idle deferral (the component is already behind a dynamic import).
+  const enabled = useIdleDesktopMount({
+    requireDesktopWidth: false,
+    respectSaveData: false,
+    deferUntilIdle: false,
+  });
 
   // Always render a lightweight container so layout stays stable.
   if (!enabled) return <div className="absolute inset-0" aria-hidden />;

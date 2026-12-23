@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Logo } from "@/components/branding/logo";
+import { useIdleDesktopMount } from "./use-idle-desktop-mount";
 
 /** CSS coin-spin fallback — shown while WebGL loads or on low-end devices. */
 function LogoCoinFallback() {
@@ -34,49 +34,7 @@ const LogoCoinCanvas = dynamic(
  * initial render or contributes to mobile TBT/LCP.
  */
 export function LogoCoin() {
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-    const desktop = window.matchMedia?.("(min-width: 1024px)")?.matches ?? false;
-    const memory = (navigator as unknown as { deviceMemory?: number }).deviceMemory;
-    const cores = navigator.hardwareConcurrency ?? 4;
-    const saveData =
-      (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData ?? false;
-    const capable =
-      !reduced && desktop && !saveData && (memory === undefined || memory >= 4) && cores >= 4;
-    if (!capable) return;
-
-    let idleId: number | undefined;
-    let timeoutId: number | undefined;
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    const schedule = () => {
-      // Defer WebGL until the main thread is idle — hero text/photo paint first,
-      // the CSS fallback spins in the meantime, then the 3D canvas takes over.
-      if (w.requestIdleCallback) {
-        idleId = w.requestIdleCallback(() => setEnabled(true), { timeout: 4000 });
-      } else {
-        timeoutId = window.setTimeout(() => setEnabled(true), 2500);
-      }
-    };
-
-    // Wait for full page load so three.js never contends with LCP resources.
-    if (document.readyState === "complete") {
-      schedule();
-    } else {
-      window.addEventListener("load", schedule, { once: true });
-    }
-
-    return () => {
-      window.removeEventListener("load", schedule);
-      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-    };
-  }, []);
+  const enabled = useIdleDesktopMount();
 
   if (!enabled) return <LogoCoinFallback />;
 

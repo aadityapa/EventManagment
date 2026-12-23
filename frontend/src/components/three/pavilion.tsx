@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { BrandImage } from "@/brand/primitives/brand-image";
 import { HudCaption } from "@/components/effects/hud-caption";
 import { BRAND_IMAGES, brandImageById, imageAlt } from "@/brand/data/imagery";
+import { useIdleDesktopMount } from "./use-idle-desktop-mount";
 
 /* Mandap/décor photography, pinned by stable Drive id — "Ivory draped
    reception stage with floral arch, chandeliers, white rose pillars and a
@@ -50,49 +50,7 @@ const PavilionCanvas = dynamic(
  * never competes with the initial render or contributes to mobile TBT/LCP.
  */
 export function Pavilion() {
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-    const desktop = window.matchMedia?.("(min-width: 1024px)")?.matches ?? false;
-    const memory = (navigator as unknown as { deviceMemory?: number }).deviceMemory;
-    const cores = navigator.hardwareConcurrency ?? 4;
-    const saveData =
-      (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData ?? false;
-    const capable =
-      !reduced && desktop && !saveData && (memory === undefined || memory >= 4) && cores >= 4;
-    if (!capable) return;
-
-    let idleId: number | undefined;
-    let timeoutId: number | undefined;
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    const schedule = () => {
-      // Defer WebGL until the main thread is idle — the section's text and
-      // the framed photo paint first, then the 3D stage takes over.
-      if (w.requestIdleCallback) {
-        idleId = w.requestIdleCallback(() => setEnabled(true), { timeout: 4000 });
-      } else {
-        timeoutId = window.setTimeout(() => setEnabled(true), 2500);
-      }
-    };
-
-    // Wait for full page load so three.js never contends with LCP resources.
-    if (document.readyState === "complete") {
-      schedule();
-    } else {
-      window.addEventListener("load", schedule, { once: true });
-    }
-
-    return () => {
-      window.removeEventListener("load", schedule);
-      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-    };
-  }, []);
+  const enabled = useIdleDesktopMount();
 
   if (!enabled) return <PavilionFallback />;
 
