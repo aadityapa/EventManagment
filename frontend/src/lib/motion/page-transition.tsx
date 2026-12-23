@@ -12,7 +12,8 @@ function shouldAnimate(pathname: string) {
 }
 
 /**
- * V5 route curtain — GPU scaleY only (no height animation).
+ * V5 route transition — crossfade + gold light-sweep overlay.
+ * Transform/opacity only; reduced motion and dashboard/admin/api bypass entirely.
  */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -47,27 +48,34 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Gold light sweep — a diagonal sheen that crosses the viewport on route
+ * change, over a faint obsidian veil so it reads on bright pages too.
+ * GPU transform/opacity only; the page beneath stays legible throughout.
+ */
 function RouteCurtain() {
   return (
     <motion.div
-      className="pointer-events-none fixed inset-x-0 top-0 z-[90] h-full origin-top bg-[var(--v5-obsidian,#050505)] will-change-transform"
-      initial={{ scaleY: 0, opacity: 0 }}
-      animate={{
-        scaleY: [0, 1, 0],
-        opacity: [0, 1, 0],
-      }}
-      transition={{
-        duration: 0.9,
-        times: [0, 0.45, 1],
-        ease: EASE.drama,
-      }}
+      className="pointer-events-none fixed inset-0 z-[90] overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: [0, 1, 1, 0] }}
+      transition={{ duration: 0.7, times: [0, 0.2, 0.75, 1], ease: "linear" }}
       aria-hidden
     >
+      {/* Faint veil (max ~0.3 via parent ramp) so the sheen reads on bright pages. */}
+      <div className="absolute inset-0 bg-[var(--v5-obsidian,#050505)] opacity-30" />
+      {/* Diagonal gold sheen band sweeping left to right. */}
       <motion.div
-        className="v5-hairline absolute inset-x-0 top-0"
-        initial={{ scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: 1, opacity: 1 }}
-        transition={{ duration: DUR.fast, ease: EASE.luxe }}
+        className="absolute inset-y-[-12%] left-0 w-[42vw] will-change-transform"
+        style={{
+          skewX: -14,
+          filter: "blur(6px)",
+          background:
+            "linear-gradient(105deg, transparent 0%, color-mix(in srgb, var(--glitz-gold) 35%, transparent) 30%, color-mix(in srgb, var(--glitz-gold) 85%, white) 48%, color-mix(in srgb, var(--glitz-gold) 35%, transparent) 66%, transparent 100%)",
+        }}
+        initial={{ x: "-60vw" }}
+        animate={{ x: "160vw" }}
+        transition={{ duration: 0.65, ease: EASE.drama }}
       />
     </motion.div>
   );

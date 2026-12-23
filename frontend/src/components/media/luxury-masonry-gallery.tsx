@@ -12,6 +12,7 @@ import { masonryHeightForAsset } from "@/lib/media/utils";
 import { OptimizedMediaImage } from "./optimized-media-image";
 import { BrandLightbox } from "@/brand/primitives/brand-lightbox";
 import { GlassPanel } from "@/brand/primitives/glass-panel";
+import { GlintFrame } from "@/components/effects/glint-frame";
 import { staggerParent, staggerItem, useSafeReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -99,31 +100,33 @@ function MasonryAssetGrid({
               className="gallery-masonry-item group relative mb-4 w-full break-inside-avoid cursor-zoom-in overflow-hidden rounded-[var(--v4-radius-lg)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glitz-gold)] sm:mb-5"
               aria-label={`Open full-screen: ${asset.title}`}
             >
-              <GlassPanel
-                liquid={false}
-                className="overflow-hidden p-0 transition-shadow duration-300 group-hover:shadow-[var(--v4-glow-gold)]"
-              >
-                <OptimizedMediaImage
-                  asset={asset}
-                  width={700}
-                  height={h}
-                  sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
-                  targetWidth={640}
-                  quality={75}
-                  priority={i < 2}
-                  className="h-auto w-full transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none"
-                />
-                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/85 via-black/30 to-transparent p-4 opacity-0 transition-all duration-500 group-hover:opacity-100 motion-reduce:transition-none sm:p-5">
-                  <div className="translate-y-2 transition-transform duration-500 group-hover:translate-y-0 motion-reduce:transform-none">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--glitz-gold)]">
-                      {MEDIA_CATEGORY_LABELS[asset.category]}
-                    </span>
-                    <p className="mt-1 font-[family-name:var(--font-playfair)] text-base text-white sm:text-lg">
-                      {asset.title}
-                    </p>
+              <GlintFrame>
+                <GlassPanel
+                  liquid={false}
+                  className="overflow-hidden p-0 transition-shadow duration-300 group-hover:shadow-[var(--v4-glow-gold)]"
+                >
+                  <OptimizedMediaImage
+                    asset={asset}
+                    width={700}
+                    height={h}
+                    sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
+                    targetWidth={640}
+                    quality={75}
+                    priority={i < 2}
+                    className="h-auto w-full transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none"
+                  />
+                  <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/85 via-black/30 to-transparent p-4 opacity-0 transition-all duration-500 group-hover:opacity-100 motion-reduce:transition-none sm:p-5">
+                    <div className="translate-y-2 transition-transform duration-500 group-hover:translate-y-0 motion-reduce:transform-none">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--glitz-gold)]">
+                        {MEDIA_CATEGORY_LABELS[asset.category]}
+                      </span>
+                      <p className="mt-1 font-[family-name:var(--font-playfair)] text-base text-white sm:text-lg">
+                        {asset.title}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </GlassPanel>
+                </GlassPanel>
+              </GlintFrame>
             </motion.button>
           );
         })}

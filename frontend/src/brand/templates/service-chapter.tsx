@@ -7,6 +7,7 @@ import { BrandImage } from "@/brand/primitives/brand-image";
 import { BrandButton } from "@/brand/primitives/brand-button";
 import { GlassPanel } from "@/brand/primitives/glass-panel";
 import { MagneticButton } from "@/components/effects/magnetic-button";
+import { SpecStrip, SERVICE_SPEC_ITEMS } from "@/components/effects/spec-strip";
 import { DynamicIcon } from "@/components/shared/dynamic-icon";
 import { ServiceFaqSection } from "@/components/services/service-faq-section";
 import { BRAND_PROCESS_STEPS, BRAND_SERVICE_STATS } from "@/brand/data/content";
@@ -81,6 +82,17 @@ export function ServiceChapter({ service, faqs, related, contextualLinks = [], p
               </BrandButton>
             </MagneticButton>
           </GlassPanel>
+        </div>
+      </section>
+
+      {/* Dossier strip — the published facts every chapter shares, in
+          igloo-style annotation form. Slim band on the same surface as the
+          section below, so the existing section rhythm stays untouched. */}
+      <section className="bg-[var(--glitz-bg)]">
+        <div className="brand-container pt-10 sm:pt-12">
+          <ScrollReveal preset="fade">
+            <SpecStrip items={SERVICE_SPEC_ITEMS} />
+          </ScrollReveal>
         </div>
       </section>
 

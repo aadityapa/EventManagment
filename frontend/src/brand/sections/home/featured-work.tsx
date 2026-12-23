@@ -8,7 +8,7 @@ import { BrandImage } from "@/brand/primitives/brand-image";
 import { HudCaption } from "@/components/effects/hud-caption";
 import { TiltCard } from "@/components/effects/tilt-card";
 import { BRAND_CASE_STUDIES } from "@/brand/data/content";
-import { BRAND_IMAGES, imageAlt } from "@/brand/data/imagery";
+import { BRAND_IMAGES, brandImageById, imageAlt } from "@/brand/data/imagery";
 import { analytics } from "@/lib/analytics";
 import { DecodeText } from "@/lib/motion";
 
@@ -17,6 +17,8 @@ type FeaturedItem = { title: string; category: string; image: string; href: stri
 /* Three illustrative concepts (each card wears its "Concept" tag — they are
    briefs, not delivered events) followed by three frames from our own photo
    archive, titled by what is in frame — never by client, venue or city.
+   Gallery frames are pinned by stable Drive id (re-syncs reshuffle array
+   positions, never ids); each comment quotes the frame's manifest alt.
    HUD captions quote only the case study's own guests/venue fields. */
 const FEATURED: FeaturedItem[] = [
   ...BRAND_CASE_STUDIES.map((cs, i) => ({
@@ -26,9 +28,30 @@ const FEATURED: FeaturedItem[] = [
     href: `/portfolio/${cs.id}`,
     hud: `${cs.conceptLabel} ${String(i + 1).padStart(2, "0")} · ${cs.guests} guests · ${cs.venue}`.toUpperCase(),
   })),
-  { title: "Dance Floor in Blue Haze", category: "From the Gallery", image: BRAND_IMAGES.weddings[1] ?? BRAND_IMAGES.hero.palace, href: "/gallery", hud: "FROM THE GALLERY" },
-  { title: "Blossom-Strand Canopy", category: "From the Gallery", image: BRAND_IMAGES.gallery[5] ?? BRAND_IMAGES.gallery[0], href: "/gallery", hud: "FROM THE GALLERY" },
-  { title: "Pop-Art Photo Corner", category: "From the Gallery", image: BRAND_IMAGES.hero.palace, href: "/gallery", hud: "FROM THE GALLERY" },
+  {
+    title: "Dance Floor in Blue Haze",
+    category: "From the Gallery",
+    // "Two men in a black suit and a red blazer dancing on a chequered floor under blue stage haze"
+    image: brandImageById("14olXTN-QcacQSSq1zELaNJlTODM-lxZR", BRAND_IMAGES.weddings[3]),
+    href: "/gallery",
+    hud: "FROM THE GALLERY",
+  },
+  {
+    title: "Blossom-Strand Canopy",
+    category: "From the Gallery",
+    // "Guests in pink and mauve outfits dancing beneath pink blossom strands at a daytime celebration"
+    image: brandImageById("1C7GenQpCkyJjkL2lo-BlnjAuMKSobSNp", BRAND_IMAGES.gallery[0]),
+    href: "/gallery",
+    hud: "FROM THE GALLERY",
+  },
+  {
+    title: "Pop-Art Photo Corner",
+    category: "From the Gallery",
+    // "Group of women in bright silk sarees posing before round pop-art painted backdrops"
+    image: brandImageById("13k2vfjcw1gkE3_Oy-VzalisSoHi63pxi", BRAND_IMAGES.gallery[8]),
+    href: "/gallery",
+    hud: "FROM THE GALLERY",
+  },
 ];
 
 export function HomeFeaturedWork() {

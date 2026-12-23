@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
 import { BRAND_LOGO_ASSETS } from "@/components/branding/logo";
 import { trackEvent } from "@/lib/analytics";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -10,14 +10,16 @@ import { EASE } from "@/lib/motion";
 export { LOADER_STORAGE_KEY, hasSeenPremiere } from "@/components/effects/premiere-storage";
 import { LOADER_STORAGE_KEY, LEGACY_LOADER_KEY } from "@/components/effects/premiere-storage";
 
-/** First-visit cinematic intro — 2s luxury brand reveal */
+/** First-visit cinematic intro — 2s luxury arrival counter */
 export const LOADER_DURATION_MS = 2000;
 export const LOADER_HANDOFF_MS = 1420;
+/** Legacy-compat export (old zoom phase length); kept so the public API is unchanged. */
 export const LOADER_ZOOM_MS = 1150;
 export const LOADER_CROSSFADE_MS = 500;
 
-/** The brand tagline, letter-animated in caps; single-sourced from SITE_CONFIG. */
-const TAGLINE = SITE_CONFIG.tagline.toUpperCase();
+/** The counter completes just before the handoff — never slows it down. */
+const COUNTER_MS = LOADER_HANDOFF_MS - 80;
+
 const CINEMATIC = EASE.silk;
 
 type Props = {
@@ -25,129 +27,6 @@ type Props = {
   onComplete: () => void;
   onSkip?: () => void;
 };
-
-const PARTICLE_COUNT = 28;
-
-type GoldParticle = {
-  id: number;
-  x: number;
-  y: number;
-  size: number;
-  duration: number;
-  delay: number;
-  drift: number;
-  alpha: number;
-};
-
-function seededParticleValue(seed: number) {
-  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-function createGoldParticles(): GoldParticle[] {
-  return Array.from({ length: PARTICLE_COUNT }, (_, id) => {
-    const seed = id + 1;
-    return {
-      id,
-      x: seededParticleValue(seed) * 100,
-      y: seededParticleValue(seed + 101) * 100,
-      size: 1.5 + seededParticleValue(seed + 202) * 3.5,
-      duration: 14 + seededParticleValue(seed + 303) * 10,
-      delay: seededParticleValue(seed + 404) * 0.4,
-      drift: (seededParticleValue(seed + 505) - 0.5) * 20,
-      alpha: 0.25 + seededParticleValue(seed + 606) * 0.35,
-    };
-  });
-}
-
-function GoldDust({ dissolving, visible }: { dissolving: boolean; visible: boolean }) {
-  const [particles] = useState(createGoldParticles);
-
-  return (
-    <motion.div
-      className="pointer-events-none absolute inset-0 z-[1] overflow-hidden transform-gpu"
-      initial={{ opacity: 0, scale: 1.1 }}
-      animate={
-        dissolving
-          ? { opacity: 0, scale: 1.05 }
-          : visible
-            ? { opacity: 1, scale: 1 }
-            : { opacity: 0, scale: 1.1 }
-      }
-      transition={{ duration: dissolving ? 0.35 : 0.4, ease: CINEMATIC, delay: visible && !dissolving ? 0.25 : 0 }}
-    >
-      {particles.map((p) => (
-        <motion.span
-          key={p.id}
-          className="absolute rounded-full transform-gpu will-change-transform"
-          style={{
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            width: p.size,
-            height: p.size,
-            background: `radial-gradient(circle, rgba(216,178,106,${p.alpha}), transparent 70%)`,
-          }}
-          animate={{
-            opacity: dissolving ? 0 : [0.3, 0.7, 0.45, 0.65],
-            y: dissolving ? -24 : [0, -12, 0],
-            x: [0, p.drift * 0.3, 0],
-          }}
-          transition={{
-            opacity: {
-              duration: dissolving ? 0.28 : p.duration,
-              repeat: dissolving ? 0 : Infinity,
-              ease: "easeInOut",
-              delay: p.delay,
-            },
-            y: {
-              duration: dissolving ? 0.28 : p.duration,
-              repeat: dissolving ? 0 : Infinity,
-              ease: "easeInOut",
-              delay: p.delay,
-            },
-            x: {
-              duration: p.duration * 1.15,
-              repeat: dissolving ? 0 : Infinity,
-              ease: "easeInOut",
-              delay: p.delay,
-            },
-          }}
-        />
-      ))}
-    </motion.div>
-  );
-}
-
-function TaglineLetters({ visible }: { visible: boolean }) {
-  const letters = TAGLINE.split("");
-
-  return (
-    <motion.h2
-      className="flex flex-wrap justify-center gap-x-[0.35em] font-[family-name:var(--font-playfair)] text-[clamp(0.625rem,2.2vw,0.9375rem)] font-medium uppercase text-[#fff8eb]/95"
-      aria-label={SITE_CONFIG.tagline}
-    >
-      {letters.map((char, i) => (
-        <motion.span
-          key={`${char}-${i}`}
-          className="inline-block transform-gpu will-change-transform"
-          initial={false}
-          animate={
-            visible
-              ? { opacity: 1, y: 0, letterSpacing: "0.06em" }
-              : { opacity: 0, y: 30, letterSpacing: "20px" }
-          }
-          transition={{
-            duration: 0.28,
-            ease: CINEMATIC,
-            delay: visible ? i * 0.018 : 0,
-          }}
-        >
-          {char === " " ? "\u00A0" : char}
-        </motion.span>
-      ))}
-    </motion.h2>
-  );
-}
 
 export function useLoaderSound() {
   return () => {
@@ -158,16 +37,19 @@ export function useLoaderSound() {
 }
 
 /**
- * Cinematic intro loader — 2.5s sequence:
- * logo fade · glow · tagline · zoom · hero reveal
+ * Cinematic arrival loader — 2s sequence:
+ * monogram shimmers in · gold counter ticks 0→100 · hairline fills ·
+ * brief hold · the overlay parts upward as the page is handed off.
+ *
+ * The counter is time-driven (eased over the pre-handoff window), never tied
+ * to real asset loading, so the handoff timings are identical to before.
  */
 export function UniverseLoader({ onHandoff, onComplete, onSkip }: Props) {
   const reducedMotion = useReducedMotion();
   const [exiting, setExiting] = useState(false);
   const [mounted, setMounted] = useState(true);
-  const [particlesVisible, setParticlesVisible] = useState(false);
-  const [taglineVisible, setTaglineVisible] = useState(false);
-  const [glowVisible, setGlowVisible] = useState(false);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const counterAnim = useRef<ReturnType<typeof animate> | null>(null);
 
   const persistSeen = useCallback(() => {
     try {
@@ -188,6 +70,9 @@ export function UniverseLoader({ onHandoff, onComplete, onSkip }: Props) {
 
   const skip = useCallback(() => {
     trackEvent("premiere_skip");
+    // Stop the tween first or its next onUpdate frame overwrites the "100".
+    counterAnim.current?.stop();
+    if (counterRef.current) counterRef.current.textContent = "100";
     onSkip?.();
     onHandoff();
     setExiting(true);
@@ -203,9 +88,18 @@ export function UniverseLoader({ onHandoff, onComplete, onSkip }: Props) {
     }
     if (reducedMotion === null) return;
 
-    const particlesTimer = window.setTimeout(() => setParticlesVisible(true), 250);
-    const taglineTimer = window.setTimeout(() => setTaglineVisible(true), 400);
-    const glowTimer = window.setTimeout(() => setGlowVisible(true), 900);
+    // Time-driven counter — writes straight to the DOM node so the 60fps tick
+    // never re-renders the React tree.
+    const counter = animate(0, 100, {
+      duration: COUNTER_MS / 1000,
+      ease: CINEMATIC,
+      onUpdate: (value) => {
+        if (counterRef.current) {
+          counterRef.current.textContent = String(Math.round(value));
+        }
+      },
+    });
+    counterAnim.current = counter;
 
     const handoffTimer = window.setTimeout(() => {
       onHandoff();
@@ -215,9 +109,7 @@ export function UniverseLoader({ onHandoff, onComplete, onSkip }: Props) {
     const completeTimer = window.setTimeout(finish, LOADER_DURATION_MS);
 
     return () => {
-      window.clearTimeout(particlesTimer);
-      window.clearTimeout(taglineTimer);
-      window.clearTimeout(glowTimer);
+      counter.stop();
       window.clearTimeout(handoffTimer);
       window.clearTimeout(completeTimer);
     };
@@ -230,19 +122,29 @@ export function UniverseLoader({ onHandoff, onComplete, onSkip }: Props) {
     <AnimatePresence mode="wait">
       {mounted && (
         <motion.div
-          key="cinematic-intro-v2"
+          key="cinematic-intro-v3"
           role="dialog"
           aria-label={`${SITE_CONFIG.shortName} opening sequence`}
           aria-live="polite"
           aria-busy={!exiting}
-          className="premiere-loader fixed inset-0 z-[99999] flex items-center justify-center bg-black transform-gpu"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: exiting ? 0 : 1 }}
-          transition={{ duration: LOADER_CROSSFADE_MS / 1000, ease: CINEMATIC }}
+          className="premiere-loader fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden bg-black transform-gpu will-change-transform"
+          initial={{ y: 0, opacity: 1 }}
+          animate={exiting ? { y: "-100%", opacity: 0 } : { y: 0, opacity: 1 }}
+          transition={{ duration: LOADER_CROSSFADE_MS / 1000, ease: EASE.portal }}
         >
           <p className="sr-only">
             {SITE_CONFIG.shortName} — {SITE_CONFIG.tagline}
           </p>
+
+          {/* Static obsidian vignette — a faint warm pool of light, never animated. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 72% 54% at 50% 42%, rgba(216,178,106,0.07) 0%, transparent 62%), radial-gradient(ellipse 120% 80% at 50% 110%, rgba(216,178,106,0.04) 0%, transparent 55%)",
+            }}
+          />
 
           <button
             type="button"
@@ -252,72 +154,89 @@ export function UniverseLoader({ onHandoff, onComplete, onSkip }: Props) {
             Skip Intro
           </button>
 
-          <GoldDust dissolving={exiting} visible={particlesVisible} />
-
+          {/* Center column drifts up and fades slightly ahead of the overlay parting. */}
           <motion.div
             className="relative z-[2] flex max-w-[min(92vw,480px)] flex-col items-center px-6 text-center transform-gpu will-change-transform"
-            initial={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-            animate={
-              exiting
-                ? { scale: 1.25, opacity: 0, filter: "blur(12px)" }
-                : { scale: 1, opacity: 1, filter: "blur(0px)" }
-            }
-            transition={{ duration: LOADER_ZOOM_MS / 1000, ease: CINEMATIC, delay: exiting ? 0 : 0 }}
+            initial={{ y: 0, opacity: 1 }}
+            animate={exiting ? { y: -48, opacity: 0 } : { y: 0, opacity: 1 }}
+            transition={{ duration: 0.45, ease: CINEMATIC }}
           >
+            {/* Monogram shimmers in — opacity/scale only. */}
             <motion.div
-              className="relative z-[3] mb-6 w-full overflow-visible transform-gpu"
-              initial={{ opacity: 0, scale: 1.35, filter: "blur(16px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-              transition={{ duration: 0.4, ease: CINEMATIC, delay: 0 }}
+              className="relative mb-10 w-full overflow-visible transform-gpu"
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.85, ease: CINEMATIC }}
             >
               <motion.div
-                className="pointer-events-none absolute inset-[-28%] z-[0] rounded-full transform-gpu"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[-26%] rounded-full transform-gpu"
                 style={{
                   background:
-                    "radial-gradient(ellipse at center, rgba(138,43,226,0.22) 0%, transparent 70%)",
+                    "radial-gradient(ellipse at center, rgba(216,178,106,0.26) 0%, transparent 68%)",
                 }}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={
-                  glowVisible
-                    ? { opacity: [0, 0.85, 0.55], scale: [0.8, 1.2, 1.05] }
-                    : { opacity: 0, scale: 0.8 }
-                }
-                transition={{ duration: 0.6, ease: CINEMATIC, delay: glowVisible ? 0.05 : 0 }}
+                initial={{ opacity: 0, scale: 0.82 }}
+                animate={{ opacity: [0, 0.85, 0.5], scale: [0.82, 1.12, 1.02] }}
+                transition={{ duration: 1.25, ease: CINEMATIC, delay: 0.15 }}
               />
-              <motion.div
-                className="pointer-events-none absolute inset-[-24%] z-[1] rounded-full transform-gpu"
-                style={{
-                  background:
-                    "radial-gradient(ellipse at center, rgba(216,178,106,0.28) 0%, transparent 68%)",
-                }}
-                initial={{ opacity: 0, scale: 0.75 }}
-                animate={
-                  glowVisible
-                    ? { opacity: [0, 1, 0.75], scale: [0.75, 1.15, 1.05] }
-                    : { opacity: 0, scale: 0.75 }
-                }
-                transition={{ duration: 0.55, ease: CINEMATIC, delay: glowVisible ? 0 : 0 }}
+              {/* eslint-disable-next-line @next/next/no-img-element -- transparent base64 SVG logo */}
+              <img
+                src={BRAND_LOGO_ASSETS.loader}
+                alt={`${SITE_CONFIG.shortName} gold monogram logo`}
+                width={280}
+                height={280}
+                fetchPriority="high"
+                className="relative z-[1] mx-auto max-h-[clamp(110px,24vw,190px)] w-auto max-w-full object-contain transform-gpu"
               />
-              <motion.div
-                initial={{ scale: 1.12 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.28, ease: CINEMATIC, delay: 0.75 }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- transparent base64 SVG logo */}
-                <img
-                  src={BRAND_LOGO_ASSETS.loader}
-                  alt={`${SITE_CONFIG.shortName} gold monogram logo`}
-                  width={280}
-                  height={280}
-                  fetchPriority="high"
-                  className="relative z-[2] mx-auto max-h-[clamp(120px,28vw,220px)] w-auto max-w-full object-contain transform-gpu"
-                />
-              </motion.div>
             </motion.div>
 
-            <div className="relative z-[3] min-h-[2.5rem]">
-              <TaglineLetters visible={taglineVisible} />
-            </div>
+            {/* Large thin gold counter — DOM-driven, decorative to screen readers. */}
+            <motion.div
+              aria-hidden="true"
+              className="flex items-baseline justify-center font-[family-name:var(--font-cinzel)] text-[var(--glitz-gold)] transform-gpu"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: CINEMATIC, delay: 0.2 }}
+            >
+              <span
+                ref={counterRef}
+                className="inline-block w-[3ch] text-right text-[clamp(3.25rem,8vw,5.5rem)] font-normal leading-none tabular-nums tracking-[0.02em]"
+              >
+                0
+              </span>
+              <span className="ml-2 text-[clamp(0.8125rem,1.5vw,1.0625rem)] leading-none text-[var(--glitz-gold)]/60">
+                %
+              </span>
+            </motion.div>
+
+            {/* 1px gold hairline fills in step with the counter. */}
+            <motion.div
+              aria-hidden="true"
+              className="mt-7 h-px w-[min(260px,56vw)] overflow-hidden bg-[var(--glitz-gold)]/15"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, ease: CINEMATIC, delay: 0.2 }}
+            >
+              <motion.div
+                className="h-full w-full origin-left transform-gpu will-change-transform"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(216,178,106,0.55), var(--glitz-gold))",
+                }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: COUNTER_MS / 1000, ease: CINEMATIC }}
+              />
+            </motion.div>
+
+            <motion.p
+              className="mt-6 text-[10px] font-medium uppercase tracking-[0.35em] text-[var(--glitz-gold)]/70"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: CINEMATIC, delay: 0.4 }}
+            >
+              Preparing the experience
+            </motion.p>
           </motion.div>
         </motion.div>
       )}

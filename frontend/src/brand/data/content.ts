@@ -1,4 +1,4 @@
-import { BRAND_IMAGES } from "./imagery";
+import { BRAND_IMAGES, brandImageById } from "./imagery";
 import { BRAND_REPLY_HOURS, BRAND_REPLY_HOURS_SHORT } from "./reply-hours";
 
 export { BRAND_REPLY_HOURS, BRAND_REPLY_HOURS_SHORT };
@@ -56,7 +56,8 @@ export const BRAND_CASE_STUDIES: BrandCaseStudy[] = [
     challenge: "A large guest list moving between heritage spaces, each with its own access rules, timings and customs.",
     solution: "One event director, a single run-of-show for every space, and a cultural liaison for each ritual.",
     result: "The plan: one schedule, one accountable lead, and guest care from arrival to farewell.",
-    image: BRAND_IMAGES.destinations[1],
+    // "Two men in a black suit and a red jacket laughing in a cream-toned hall" — pinned by Drive id.
+    image: brandImageById("16RpMQBuJ6B3Qk1eq2N_LU4juvQG9wpP8", BRAND_IMAGES.weddings[2]),
     testimonial: "",
     client: "Illustrative concept · Destination wedding",
     concept: true,
@@ -75,7 +76,8 @@ export const BRAND_CASE_STUDIES: BrandCaseStudy[] = [
     challenge: "A senior audience and a tight running order, with no room for pauses between speeches, film and music.",
     solution: "A cue-by-cue show script, rehearsed stage management and backup AV beside the main rig.",
     result: "The plan: a scripted show, rehearsed transitions, and a fallback ready for every key cue.",
-    image: BRAND_IMAGES.corporate[0],
+    // "Performer in navy tuxedo on a haze-lit stage with blue beams and LED wall" — pinned by Drive id.
+    image: brandImageById("1xdKykEm6R_oJeS9PMa4Jq3Fg5iPKsRFK", BRAND_IMAGES.weddings[1]),
     testimonial: "",
     client: "Illustrative concept · Corporate gala",
     concept: true,
@@ -94,7 +96,8 @@ export const BRAND_CASE_STUDIES: BrandCaseStudy[] = [
     challenge: "Weather and tide windows that decide whether the vows can land at sunset.",
     solution: "An indoor backup readied in parallel, daily forecast checks and a run-of-show built around sunset.",
     result: "The plan: a confirmed Plan B, a weather call agreed in advance, and a live stream for absent family.",
-    image: BRAND_IMAGES.destinations[2],
+    // "Groom in white sherwani amid turbaned guests and a drumming band party under a pink floral canopy" — pinned by Drive id.
+    image: brandImageById("19crBMzcuGs1rlilGEUVSz33OFlMFKVW6", BRAND_IMAGES.gallery[5]),
     testimonial: "",
     client: "Illustrative concept · Beach wedding",
     concept: true,
