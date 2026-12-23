@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { HERO_FALLBACK } from "@/components/home/hero-carousel-data";
+import { HeroZoom } from "@/brand/sections/home/hero-zoom";
 import { BLUR_DATA_URL } from "@/lib/images";
 import { useSafeReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -91,7 +92,9 @@ type HeroCarouselBackgroundProps = {
 
 /**
  * Client hero background carousel — 5s autoplay (paused for reduced-motion
- * visitors), blur placeholders, Framer Motion fades.
+ * visitors), blur placeholders, Framer Motion fades. Wrapped in a
+ * scroll-linked slow zoom (1 → 1.10 as the hero scrolls away); the zoom layer
+ * SSRs at scale 1 so the LCP slide's markup and fade are untouched.
  */
 export function HeroCarouselBackground({ slides }: HeroCarouselBackgroundProps) {
   const slideList = slides.length > 0 ? slides : [HERO_FALLBACK];
@@ -99,7 +102,9 @@ export function HeroCarouselBackground({ slides }: HeroCarouselBackgroundProps) 
 
   return (
     <div className="absolute inset-0" aria-hidden>
-      <HeroCarouselSlides key={slideKey} slideList={slideList} />
+      <HeroZoom>
+        <HeroCarouselSlides key={slideKey} slideList={slideList} />
+      </HeroZoom>
     </div>
   );
 }

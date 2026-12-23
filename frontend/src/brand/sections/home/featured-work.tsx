@@ -5,26 +5,30 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandImage } from "@/brand/primitives/brand-image";
+import { HudCaption } from "@/components/effects/hud-caption";
 import { TiltCard } from "@/components/effects/tilt-card";
 import { BRAND_CASE_STUDIES } from "@/brand/data/content";
 import { BRAND_IMAGES, imageAlt } from "@/brand/data/imagery";
 import { analytics } from "@/lib/analytics";
+import { DecodeText } from "@/lib/motion";
 
-type FeaturedItem = { title: string; category: string; image: string; href: string };
+type FeaturedItem = { title: string; category: string; image: string; href: string; hud: string };
 
 /* Three illustrative concepts (each card wears its "Concept" tag — they are
    briefs, not delivered events) followed by three frames from our own photo
-   archive, titled by what is in frame — never by client, venue or city. */
+   archive, titled by what is in frame — never by client, venue or city.
+   HUD captions quote only the case study's own guests/venue fields. */
 const FEATURED: FeaturedItem[] = [
-  ...BRAND_CASE_STUDIES.map((cs) => ({
+  ...BRAND_CASE_STUDIES.map((cs, i) => ({
     title: cs.title,
     category: `${cs.conceptLabel} · ${cs.category}`,
     image: cs.image,
     href: `/portfolio/${cs.id}`,
+    hud: `${cs.conceptLabel} ${String(i + 1).padStart(2, "0")} · ${cs.guests} guests · ${cs.venue}`.toUpperCase(),
   })),
-  { title: "Dance Floor in Blue Haze", category: "From the Gallery", image: BRAND_IMAGES.weddings[1] ?? BRAND_IMAGES.hero.palace, href: "/gallery" },
-  { title: "Blossom-Strand Canopy", category: "From the Gallery", image: BRAND_IMAGES.gallery[5] ?? BRAND_IMAGES.gallery[0], href: "/gallery" },
-  { title: "Pop-Art Photo Corner", category: "From the Gallery", image: BRAND_IMAGES.hero.palace, href: "/gallery" },
+  { title: "Dance Floor in Blue Haze", category: "From the Gallery", image: BRAND_IMAGES.weddings[1] ?? BRAND_IMAGES.hero.palace, href: "/gallery", hud: "FROM THE GALLERY" },
+  { title: "Blossom-Strand Canopy", category: "From the Gallery", image: BRAND_IMAGES.gallery[5] ?? BRAND_IMAGES.gallery[0], href: "/gallery", hud: "FROM THE GALLERY" },
+  { title: "Pop-Art Photo Corner", category: "From the Gallery", image: BRAND_IMAGES.hero.palace, href: "/gallery", hud: "FROM THE GALLERY" },
 ];
 
 export function HomeFeaturedWork() {
@@ -42,7 +46,9 @@ export function HomeFeaturedWork() {
       <div className="brand-container">
         <div className="lux-section__head lux-section__head--with-nav">
           <div className="flex flex-col items-start gap-3 text-left">
-            <span className="lux-label" id="featured-heading">Concepts &amp; Gallery</span>
+            {/* The id stays on the outer span: DecodeText's sr-only node keeps
+                aria-labelledby resolving to the real, stable text. */}
+            <span className="lux-label" id="featured-heading"><DecodeText text="Concepts & Gallery" /></span>
             <h2 className="lux-heading">The Scale We Plan For</h2>
           </div>
           <div className="lux-gallery-nav">
@@ -65,7 +71,7 @@ export function HomeFeaturedWork() {
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: (i % 4) * 0.06 }}
               className="lux-gallery-card"
             >
-              <TiltCard max={5}>
+              <TiltCard max={7}>
               <Link
                 href={item.href}
                 onClick={() => analytics.featureClick(item.title, "home_featured_work")}
@@ -85,6 +91,9 @@ export function HomeFeaturedWork() {
                 </span>
               </Link>
               </TiltCard>
+              {/* Gallery frames repeat the card's visible category, so their
+                  caption is decorative for assistive tech. */}
+              <HudCaption text={item.hud} index={i} decorative={item.category === "From the Gallery"} />
             </motion.div>
           ))}
         </div>

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { CalendarDays, Gem, Landmark, Lightbulb, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { TiltCard } from "@/components/effects/tilt-card";
+import { DecodeText } from "@/lib/motion";
 
 type Expertise = {
   icon: LucideIcon;
@@ -33,7 +34,7 @@ export function HomeExpertise() {
     <section id="expertise" className="lux-section" aria-labelledby="expertise-heading">
       <div className="brand-container">
         <div className="lux-section__head flex-col items-center gap-4">
-          <span className="lux-label">What We Do</span>
+          <span className="lux-label"><DecodeText text="What We Do" /></span>
           <h2 id="expertise-heading" className="lux-heading">Twelve Services, One House</h2>
         </div>
 

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, CalendarCheck, ClipboardList, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BRAND_REPLY_HOURS } from "@/brand/data/reply-hours";
+import { DecodeText } from "@/lib/motion";
 
 /* House commitments in our own words — no client quotes, names or ratings,
    so nothing here is attributed and nothing sits in quotation marks. */
@@ -31,7 +32,7 @@ export function HomeTestimonialsStrip() {
     <section id="why-nexyyra" className="lux-section" aria-labelledby="home-why-heading">
       <div className="brand-container">
         <div className="lux-section__head flex-col items-center gap-4">
-          <span className="lux-label">Why Nexyyra</span>
+          <span className="lux-label"><DecodeText text="Why Nexyyra" /></span>
           <h2 id="home-why-heading" className="lux-heading">
             What You Can Hold Us To
           </h2>

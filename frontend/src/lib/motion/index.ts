@@ -16,6 +16,7 @@ export {
   viewportOnce,
 } from "./variants";
 export { ScrollReveal, type RevealPreset, type RevealTag } from "./scroll-reveal";
+export { DecodeText } from "./decode-text";
 export { useSafeReducedMotion } from "./use-safe-reduced-motion";
 export { Parallax } from "./parallax";
 export { registerScene, enterScene, exitScene, revealChildren } from "./scene-director";

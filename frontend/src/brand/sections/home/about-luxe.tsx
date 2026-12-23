@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Palette, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrandImage } from "@/brand/primitives/brand-image";
+import { DecodeText } from "@/lib/motion";
 import { BRAND_IMAGES, imageAlt } from "@/brand/data/imagery";
 
 type Feature = { icon: LucideIcon; title: string; description: string };
@@ -55,7 +56,7 @@ export function HomeAboutLuxe() {
           viewport={{ once: true, amount: 0.25 }}
           className="lux-about__body"
         >
-          <span className="lux-label">About the House</span>
+          <span className="lux-label"><DecodeText text="About the House" /></span>
           <h2 id="about-heading" className="lux-heading">
             Design, Production and the Day Itself,{" "}
             <span className="lux-accent-purple">Under One Roof.</span>
